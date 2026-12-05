@@ -12,9 +12,11 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Edge-to-edge layout without the wiki sidebar, used by the landing page. */
+  fullBleed?: boolean;
 }
 
-const { title, description = SITE.description, image } = Astro.props;
+const { title, description = SITE.description, image, fullBleed = false } = Astro.props;
 const groups = await getNavGroups();
 const articles = await getSortedArticles();
 const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} - ${SITE.tagline}`;
@@ -56,14 +58,20 @@ const socialImage = image ?? 'https://wqnuijtdmorxprhl.public.blob.vercel-storag
 
     <div class="starfield" aria-hidden="true"></div>
 
-    <SiteHeader articleCount={articles.length} />
+    <SiteHeader articleCount={articles.length} showNavToggle={!fullBleed} />
 
-    <div class="relative z-10 mx-auto flex w-full max-w-[1500px] items-start">
-      <Sidebar groups={groups} />
-      <main id="main-content" class="min-w-0 flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-10 lg:pt-9">
+    {fullBleed ? (
+      <main id="main-content" class="relative z-10 w-full min-w-0">
         <slot />
       </main>
-    </div>
+    ) : (
+      <div class="relative z-10 mx-auto flex w-full max-w-[1500px] items-start">
+        <Sidebar groups={groups} />
+        <main id="main-content" class="min-w-0 flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-10 lg:pt-9">
+          <slot />
+        </main>
+      </div>
+    )}
 
     <Footer />
     <SearchPalette />
