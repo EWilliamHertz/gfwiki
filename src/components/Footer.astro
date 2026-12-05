@@ -1,0 +1,95 @@
+---
+import { CATEGORIES, SITE } from '../lib/site';
+import Icon from './Icon.astro';
+
+const wikiCategories = CATEGORIES.filter((category) => category.wiki);
+const reference = CATEGORIES.filter((category) => !category.wiki);
+const year = new Date().getFullYear();
+---
+
+<footer class="relative z-10 mt-10 border-t border-edge bg-ink-2/70">
+  <div class="mx-auto grid max-w-[1500px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-10">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <svg viewBox="0 0 40 40" class="h-7 w-7" aria-hidden="true">
+          <path d="M20 3 32 14.5 20 37 8 14.5Z" fill="none" stroke="#d4b273" stroke-width="1.2" />
+          <path d="M20 3v34M8 14.5h24" fill="none" stroke="#d4b273" stroke-width="0.5" opacity=".6" />
+        </svg>
+        <div class="leading-none">
+          <p class="font-display text-sm tracking-[0.18em] text-gold-bright">GLIMMERFALL</p>
+          <p class="mt-1 font-mono text-[0.5rem] tracking-[0.32em] text-gold-dim">CODEX</p>
+        </div>
+      </div>
+      <p class="mt-4 max-w-xs text-[0.78rem] leading-relaxed text-muted">
+        {SITE.tagline}. A community encyclopedia for the universe of {SITE.studio}, launching {SITE.launch}.
+      </p>
+      <p class="mt-4 font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">
+        Unofficial reference - no affiliation implied
+      </p>
+    </div>
+
+    <div>
+      <h2 class="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-gold-dim">Compendium</h2>
+      <ul class="mt-4 space-y-2">
+        {wikiCategories.map((category) => (
+          <li>
+            <a href={category.href} class="group flex items-center justify-between gap-2 text-[0.8rem] text-muted transition hover:text-gold">
+              {category.label}
+              <Icon name="arrow" size={11} class="text-faint opacity-0 transition group-hover:opacity-100" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-gold-dim">Reference</h2>
+      <ul class="mt-4 space-y-2">
+        {reference.map((category) => (
+          <li>
+            <a href={category.href} class="group flex items-center justify-between gap-2 text-[0.8rem] text-muted transition hover:text-gold">
+              {category.label}
+              <Icon name="arrow" size={11} class="text-faint opacity-0 transition group-hover:opacity-100" />
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/manga/" class="group flex items-center justify-between gap-2 text-[0.8rem] text-muted transition hover:text-gold">
+            Manga chapter index
+            <Icon name="arrow" size={11} class="text-faint opacity-0 transition group-hover:opacity-100" />
+          </a>
+        </li>
+        <li>
+          <a href="/schemas/glimmerfall-cards.schema.json" class="group flex items-center justify-between gap-2 text-[0.8rem] text-muted transition hover:text-gold">
+            Card import schema
+            <Icon name="external" size={11} class="text-faint" />
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-gold-dim">The Studio</h2>
+      <ul class="mt-4 space-y-2 text-[0.8rem] text-muted">
+        <li>Hatake Kommanditbolag</li>
+        <li>GlimmerFall Studios</li>
+        <li class="text-faint">Dual launch: {SITE.launch}</li>
+      </ul>
+      <div class="mt-5 border-t border-edge-soft pt-4">
+        <p class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">Artwork archive</p>
+        <p class="mt-1 text-[0.72rem] text-muted">Hosted on Vercel Blob</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-edge-soft">
+    <div class="mx-auto flex max-w-[1500px] flex-col items-center justify-between gap-2 px-4 py-4 sm:flex-row sm:px-6 lg:px-10">
+      <p class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">
+        &copy; {year} The GlimmerFall Codex - a fan-maintained canon archive
+      </p>
+      <p class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">
+        322 cards / 151 Entities / 15 tracks / 4 covenants / 10 chapters
+      </p>
+    </div>
+  </div>
+</footer>

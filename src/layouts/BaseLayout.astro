@@ -1,0 +1,145 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import Sidebar from '../components/Sidebar.astro';
+import SearchPalette from '../components/SearchPalette.astro';
+import Footer from '../components/Footer.astro';
+import { getNavGroups, getSortedArticles } from '../lib/wiki';
+import { SITE } from '../lib/site';
+import { BRAND } from '../data/artwork';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description = SITE.description, image } = Astro.props;
+const groups = await getNavGroups();
+const articles = await getSortedArticles();
+const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} - ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://codex.glimmerfall.online').href;
+const socialImage = image ?? 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/art/hero-nexus.jpg';
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#05050a" />
+    <link rel="icon" type="image/png" href={BRAND.logo} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:border focus:border-gold focus:bg-panel focus:px-3 focus:py-2 focus:text-sm focus:text-gold"
+    >
+      Skip to content
+    </a>
+
+    <div class="starfield" aria-hidden="true"></div>
+
+    <SiteHeader articleCount={articles.length} />
+
+    <div class="relative z-10 mx-auto flex w-full max-w-[1500px] items-start">
+      <Sidebar groups={groups} />
+      <main id="main-content" class="min-w-0 flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-10 lg:pt-9">
+        <slot />
+      </main>
+    </div>
+
+    <Footer />
+    <SearchPalette />
+
+    <script>
+      const sidebar = document.getElementById('wiki-sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const toggle = document.getElementById('sidebar-toggle');
+      const closeButton = document.getElementById('sidebar-close');
+
+      const openSidebar = () => {
+        sidebar?.classList.remove('-translate-x-full');
+        overlay?.classList.remove('hidden');
+        toggle?.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      };
+
+      const closeSidebar = () => {
+        sidebar?.classList.add('-translate-x-full');
+        overlay?.classList.add('hidden');
+        toggle?.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      };
+
+      toggle?.addEventListener('click', openSidebar);
+      closeButton?.addEventListener('click', closeSidebar);
+      overlay?.addEventListener('click', closeSidebar);
+
+      sidebar?.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        if (target.closest('a') && window.innerWidth < 1024) closeSidebar();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeSidebar();
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) {
+          overlay?.classList.add('hidden');
+          document.body.style.overflow = '';
+          toggle?.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Persist collapsible category state.
+      document.querySelectorAll<HTMLDetailsElement>('details[data-sidebar-group]').forEach((details) => {
+        const key = `glimmerfall:sidebar:${details.dataset.sidebarGroup}`;
+        const stored = localStorage.getItem(key);
+        const hasCurrent = Boolean(details.querySelector('[aria-current="page"]'));
+        if (stored === 'closed' && !hasCurrent) details.open = false;
+        if (stored === 'open') details.open = true;
+        details.addEventListener('toggle', () => {
+          localStorage.setItem(key, details.open ? 'open' : 'closed');
+        });
+      });
+
+      // Random article across every wiki entry in the navigation.
+      const randomPool = Array.from(
+        new Set(
+          Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-article]'))
+            .map((link) => link.getAttribute('href'))
+            .filter((href): href is string => Boolean(href))
+        )
+      );
+
+      document.querySelectorAll<HTMLElement>('[data-random-article]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (!randomPool.length) return;
+          let next = randomPool[Math.floor(Math.random() * randomPool.length)];
+          if (randomPool.length > 1 && next === window.location.pathname) {
+            next = randomPool[(randomPool.indexOf(next) + 1) % randomPool.length];
+          }
+          window.location.href = next;
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,346 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div
+  id="search-palette"
+  class="fixed inset-0 z-[80] hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search the GlimmerFall Codex"
+>
+  <div class="absolute inset-0 bg-ink/85 backdrop-blur-md" data-search-close></div>
+
+  <div class="relative mx-auto mt-[8vh] w-[min(92vw,44rem)] overflow-hidden border border-gold/25 bg-panel-2 shadow-relic animate-rise">
+    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent"></div>
+
+    <div class="flex items-center gap-3 border-b border-edge px-4 py-3.5">
+      <Icon name="search" size={19} class="shrink-0 text-gold" />
+      <input
+        id="search-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search articles, covenants, cards, chapters..."
+        class="min-w-0 flex-1 bg-transparent text-[0.95rem] text-parchment outline-none placeholder:text-faint"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="search-results"
+        aria-autocomplete="list"
+      />
+      <button
+        type="button"
+        data-search-close
+        class="grid h-7 w-7 shrink-0 place-items-center rounded-sm border border-edge text-faint transition hover:text-gold"
+        aria-label="Close search"
+      >
+        <Icon name="close" size={13} />
+      </button>
+    </div>
+
+    <div class="flex items-center justify-between border-b border-edge-soft bg-ink/40 px-4 py-2">
+      <span id="search-count" class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-faint">
+        Loading the archive...
+      </span>
+      <span class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-gold-dim">Instant search</span>
+    </div>
+
+    <div id="search-results" class="max-h-[54vh] overflow-y-auto p-2" role="listbox" aria-label="Search results"></div>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-edge bg-ink/50 px-4 py-2.5 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-faint">
+      <span class="flex items-center gap-1"><kbd class="rounded border border-edge px-1">↑</kbd><kbd class="rounded border border-edge px-1">↓</kbd> navigate</span>
+      <span class="flex items-center gap-1"><kbd class="rounded border border-edge px-1">↵</kbd> open</span>
+      <span class="flex items-center gap-1"><kbd class="rounded border border-edge px-1">esc</kbd> close</span>
+      <span class="ml-auto hidden items-center gap-1 sm:flex">open anywhere with <kbd class="rounded border border-edge px-1">ctrl</kbd><kbd class="rounded border border-edge px-1">k</kbd></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface SearchEntry {
+    title: string;
+    description: string;
+    url: string;
+    category: string;
+    categoryLabel: string;
+    kind: string;
+    tags: string[];
+    body: string;
+    tone: string;
+  }
+
+  const palette = document.getElementById('search-palette');
+  const overlay = palette?.querySelector<HTMLElement>('[data-search-close]');
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const results = document.getElementById('search-results');
+  const countLabel = document.getElementById('search-count');
+
+  if (palette && input && results && countLabel) {
+    let entries: SearchEntry[] | null = null;
+    let loading = false;
+    let visible: SearchEntry[] = [];
+    let activeIndex = -1;
+    let lastFocus: HTMLElement | null = null;
+
+    const escapeHtml = (value: string) =>
+      value.replace(/[&<>"']/g, (char) => {
+        const map: Record<string, string> = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        };
+        return map[char] ?? char;
+      });
+
+    const tokens = (query: string) =>
+      query
+        .toLowerCase()
+        .split(/\s+/)
+        .map((term) => term.replace(/[^\w'-]/g, ''))
+        .filter((term) => term.length > 1 || /[0-9]/.test(term));
+
+    const highlight = (value: string, terms: string[]) => {
+      let html = escapeHtml(value);
+      for (const term of terms) {
+        if (!term) continue;
+        const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        html = html.replace(
+          new RegExp(`(${safe})`, 'gi'),
+          '<mark class="bg-gold/20 text-gold-bright">$1</mark>'
+        );
+      }
+      return html;
+    };
+
+    const snippet = (entry: SearchEntry, terms: string[]) => {
+      const body = entry.body;
+      const lower = body.toLowerCase();
+      let index = -1;
+      for (const term of terms) {
+        index = lower.indexOf(term);
+        if (index >= 0) break;
+      }
+      if (index < 0) return entry.description;
+      const start = Math.max(0, index - 60);
+      const end = Math.min(body.length, index + 150);
+      return `${start > 0 ? '...' : ''}${body.slice(start, end).trim()}${end < body.length ? '...' : ''}`;
+    };
+
+    const score = (entry: SearchEntry, terms: string[]) => {
+      const title = entry.title.toLowerCase();
+      const tags = entry.tags.join(' ').toLowerCase();
+      const description = entry.description.toLowerCase();
+      const body = entry.body.toLowerCase();
+      let total = 0;
+
+      for (const term of terms) {
+        let points = 0;
+        if (title === term) points += 50;
+        if (title.startsWith(term)) points += 20;
+        if (title.includes(term)) points += 14;
+        if (tags.includes(term)) points += 7;
+        if (description.includes(term)) points += 5;
+        if (body.includes(term)) points += 2;
+        if (!points) return 0;
+        total += points;
+      }
+      return total;
+    };
+
+    const renderSuggestions = () => {
+      visible = (entries ?? []).slice(0, 8);
+      activeIndex = -1;
+      countLabel.textContent = 'Featured entries';
+      results.innerHTML = visible
+        .map(
+          (entry, index) => `
+          <a href="${entry.url}" role="option" id="search-opt-${index}" data-index="${index}" class="search-result group flex items-center gap-3 rounded-sm px-3 py-2.5 transition hover:bg-white/[0.04]">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border" style="border-color:${entry.tone}44;color:${entry.tone};background:${entry.tone}0f">
+              <span class="h-1.5 w-1.5 rotate-45" style="background:${entry.tone}"></span>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm text-parchment group-hover:text-gold-bright">${escapeHtml(entry.title)}</span>
+              <span class="block truncate text-[0.72rem] text-faint">${escapeHtml(entry.description)}</span>
+            </span>
+            <span class="shrink-0 font-mono text-[0.5rem] uppercase tracking-[0.12em] text-faint">${escapeHtml(entry.categoryLabel)}</span>
+          </a>`
+        )
+        .join('');
+      bindHover();
+    };
+
+    const render = (query: string) => {
+      const terms = tokens(query);
+      if (!terms.length || !entries) {
+        renderSuggestions();
+        return;
+      }
+
+      const ranked = entries
+        .map((entry) => ({ entry, points: score(entry, terms) }))
+        .filter(({ points }) => points > 0)
+        .sort((a, b) => b.points - a.points)
+        .slice(0, 16)
+        .map(({ entry }) => entry);
+
+      visible = ranked;
+      activeIndex = ranked.length ? 0 : -1;
+      countLabel.textContent = ranked.length
+        ? `${ranked.length} result${ranked.length === 1 ? '' : 's'}`
+        : 'No entries found';
+
+      if (!ranked.length) {
+        results.innerHTML = `
+          <div class="px-5 py-10 text-center">
+            <p class="font-display text-base text-muted">The archive has no such page.</p>
+            <p class="mt-1.5 text-xs text-faint">Try "crystal", "covenant", "paragon", "leviathan" or "chapter".</p>
+          </div>`;
+        return;
+      }
+
+      results.innerHTML = ranked
+        .map(
+          (entry, index) => `
+          <a href="${entry.url}" role="option" id="search-opt-${index}" data-index="${index}" aria-selected="${index === 0}" class="search-result group flex gap-3 rounded-sm px-3 py-2.5 transition ${index === 0 ? 'bg-gold/[0.07]' : ''} hover:bg-white/[0.04]">
+            <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border" style="border-color:${entry.tone}44;color:${entry.tone};background:${entry.tone}0f">
+              <span class="h-1.5 w-1.5 rotate-45" style="background:${entry.tone}"></span>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-baseline gap-x-2">
+                <span class="text-sm text-parchment group-hover:text-gold-bright">${highlight(entry.title, terms)}</span>
+                <span class="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-gold-dim">${escapeHtml(entry.kind)}</span>
+              </span>
+              <span class="mt-0.5 line-clamp-2 block text-[0.72rem] leading-relaxed text-muted">${highlight(snippet(entry, terms), terms)}</span>
+              <span class="mt-1 block font-mono text-[0.5rem] uppercase tracking-[0.12em] text-faint">${escapeHtml(entry.categoryLabel)}</span>
+            </span>
+            <span class="mt-1 shrink-0 text-faint opacity-0 transition group-hover:opacity-100">↵</span>
+          </a>`
+        )
+        .join('');
+      bindHover();
+    };
+
+    const bindHover = () => {
+      results.querySelectorAll<HTMLElement>('.search-result').forEach((node) => {
+        node.addEventListener('mousemove', () => {
+          const index = Number(node.dataset.index);
+          if (Number.isFinite(index) && index !== activeIndex) {
+            activeIndex = index;
+            paintActive();
+          }
+        });
+      });
+    };
+
+    const paintActive = () => {
+      results.querySelectorAll<HTMLElement>('.search-result').forEach((node) => {
+        const index = Number(node.dataset.index);
+        const active = index === activeIndex;
+        node.classList.toggle('bg-gold/[0.07]', active);
+        node.setAttribute('aria-selected', String(active));
+        if (active) node.scrollIntoView({ block: 'nearest' });
+      });
+      input.setAttribute('aria-activedescendant', activeIndex >= 0 ? `search-opt-${activeIndex}` : '');
+    };
+
+    const load = async () => {
+      if (entries || loading) return;
+      loading = true;
+      try {
+        const response = await fetch('/search-index.json');
+        if (!response.ok) throw new Error('Search index unavailable');
+        entries = (await response.json()) as SearchEntry[];
+        countLabel.textContent = `${entries.length} entries indexed`;
+        render(input.value);
+      } catch {
+        countLabel.textContent = 'Search index unavailable';
+        results.innerHTML =
+          '<div class="px-5 py-10 text-center text-sm text-muted">The archive index could not be loaded. Rebuild the site and try again.</div>';
+      } finally {
+        loading = false;
+      }
+    };
+
+    const open = () => {
+      lastFocus = document.activeElement as HTMLElement | null;
+      palette.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      input.value = '';
+      input.focus();
+      void load();
+      if (entries) renderSuggestions();
+    };
+
+    const close = () => {
+      if (palette.classList.contains('hidden')) return;
+      palette.classList.add('hidden');
+      document.body.style.overflow = '';
+      lastFocus?.focus();
+    };
+
+    const toggle = () => {
+      if (palette.classList.contains('hidden')) open();
+      else close();
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-search-open]')) {
+        event.preventDefault();
+        open();
+        return;
+      }
+      if (target.closest('[data-search-close]')) {
+        event.preventDefault();
+        close();
+      }
+    });
+
+    overlay?.addEventListener('click', close);
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        toggle();
+        return;
+      }
+      if (event.key === 'Escape') {
+        close();
+        return;
+      }
+      if (event.key === '/' && palette.classList.contains('hidden')) {
+        const tag = (document.activeElement?.tagName ?? '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          event.preventDefault();
+          open();
+        }
+        return;
+      }
+      if (palette.classList.contains('hidden')) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (!visible.length) return;
+        activeIndex = (activeIndex + 1) % visible.length;
+        paintActive();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!visible.length) return;
+        activeIndex = (activeIndex - 1 + visible.length) % visible.length;
+        paintActive();
+      } else if (event.key === 'Enter' && activeIndex >= 0 && visible[activeIndex]) {
+        event.preventDefault();
+        window.location.href = visible[activeIndex].url;
+      }
+    });
+
+    input.addEventListener('input', () => render(input.value));
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && activeIndex < 0 && visible[0]) {
+        event.preventDefault();
+        window.location.href = visible[0].url;
+      }
+    });
+  }
+</script>

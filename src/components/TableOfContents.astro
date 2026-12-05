@@ -1,0 +1,80 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{items.length > 0 && (
+  <nav class="toc panel-soft p-4" aria-label="Table of contents" data-toc>
+    <div class="mb-3 flex items-center justify-between">
+      <span class="font-mono text-[0.58rem] uppercase tracking-[0.18em] text-gold">Contents</span>
+      <a href="#top" class="font-mono text-[0.5rem] uppercase tracking-[0.12em] text-faint transition hover:text-gold">Top</a>
+    </div>
+    <ol class="space-y-1 border-l border-edge pl-3">
+      {items.map((heading) => (
+        <li class={heading.depth === 3 ? 'pl-3' : ''}>
+          <a
+            href={`#${heading.slug}`}
+            data-toc-link={heading.slug}
+            class:list={[
+              'block py-0.5 text-[0.74rem] leading-snug text-muted transition hover:text-gold',
+              heading.depth === 3 ? 'text-[0.7rem] text-faint' : '',
+            ]}
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<script>
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const targets = links
+      .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+      .filter((target): target is HTMLElement => Boolean(target));
+
+    const setActive = (slug: string | null) => {
+      for (const link of links) {
+        const active = link.dataset.tocLink === slug;
+        link.classList.toggle('text-gold', active);
+        link.classList.toggle('font-medium', active);
+        link.classList.toggle('text-muted', !active && !link.classList.contains('text-faint'));
+        if (active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    if (targets.length) {
+      let current: string | null = null;
+
+      const onScroll = () => {
+        const threshold = window.scrollY + 130;
+        let next = targets[0]?.id ?? null;
+        for (const target of targets) {
+          if (target.offsetTop <= threshold) next = target.id;
+          else break;
+        }
+        if (next !== current) {
+          current = next;
+          setActive(next);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  }
+</script>

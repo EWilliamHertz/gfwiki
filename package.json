@@ -1,0 +1,24 @@
+{
+  "name": "glimmerfall-codex",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vercel/blob": "^2.9.0",
+    "astro": "5.18.2",
+    "tailwindcss": "^4.3.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.2",
+    "vite": "^6.4.6"
+  }
+}

@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { ARTWORK } from '../data/artwork';
+import { ARCS, CHAPTERS, MANGA } from '../data/manga';
+import { CARDS } from '../lib/cards';
+
+const crumbs = [
+  { label: 'Codex', href: '/' },
+  { label: 'Manga' },
+];
+
+const totalPages = CHAPTERS.reduce((sum, chapter) => sum + chapter.pages, 0);
+const grouped = ARCS.map((arc) => ({
+  arc,
+  chapters: CHAPTERS.filter((chapter) => chapter.arc === arc).map((chapter) => ({
+    ...chapter,
+    card: CARDS.find((card) => card.name === chapter.featuredCard),
+  })),
+}));
+---
+
+<BaseLayout title="The Fractured Nexus - Manga" description={MANGA.synopsis}>
+  <Breadcrumbs items={crumbs} />
+
+  <header class="grid gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+    <div>
+      <p class="eyebrow">Manga / Launch arc</p>
+      <h1 class="mt-2 font-display text-3xl leading-tight text-gold-bright text-shadow-glow sm:text-4xl">
+        {MANGA.title}
+      </h1>
+      <p class="mt-3 max-w-2xl text-[0.92rem] leading-relaxed text-muted">{MANGA.synopsis}</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <span class="chip">10 chapters</span>
+        <span class="chip">3 arcs</span>
+        <span class="chip">Weekly</span>
+        <span class="chip">Launch: Dec 5, 2026</span>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          href="https://manga.glimmerfall.online"
+          target="_blank"
+          rel="noreferrer"
+          class="flex items-center gap-2 border border-gold/45 bg-gold/[0.07] px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.14em] text-gold transition hover:bg-gold/[0.12]"
+        >
+          Read at manga.glimmerfall.online <Icon name="external" size={12} />
+        </a>
+        <a href="/cards/" class="flex items-center gap-2 border border-edge px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.14em] text-muted transition hover:border-gold/30 hover:text-gold">
+          <Icon name="layers" size={12} /> 322-card lore archive
+        </a>
+      </div>
+    </div>
+
+    <figure class="relative overflow-hidden border border-edge bg-panel">
+      <img src={ARTWORK.nexus.src} alt={ARTWORK.nexus.alt} class="aspect-[16/9] w-full object-cover opacity-80" loading="lazy" />
+      <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent"></div>
+      <figcaption class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+        <div>
+          <p class="font-mono text-[0.5rem] uppercase tracking-[0.16em] text-gold">Key visual / Chapter 1</p>
+          <p class="mt-1 font-display text-base text-gold-bright">The sky that broke</p>
+        </div>
+        <span class="font-mono text-[0.48rem] uppercase tracking-[0.1em] text-faint">Studio Hatake Art Unit</span>
+      </figcaption>
+    </figure>
+  </header>
+
+  <dl class="mt-8 grid grid-cols-2 gap-px border border-edge bg-edge sm:grid-cols-4">
+    {[
+      { label: 'Chapters', value: '10', note: '1-10' },
+      { label: 'Total pages', value: String(totalPages), note: 'incl. double finale' },
+      { label: 'Schedule', value: 'Weekly', note: 'from Dec 5 2026' },
+      { label: 'Arcs', value: '03', note: 'Embers / Debts / Convergence' },
+    ].map((item) => (
+      <div class="bg-panel px-4 py-4">
+        <dt class="font-mono text-[0.5rem] uppercase tracking-[0.14em] text-faint">{item.label}</dt>
+        <dd class="mt-1 font-display text-xl text-gold-bright">{item.value}</dd>
+        <p class="font-mono text-[0.46rem] uppercase tracking-[0.1em] text-faint">{item.note}</p>
+      </div>
+    ))}
+  </dl>
+
+  <section class="mt-12" aria-labelledby="chapters-heading">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-edge pb-4">
+      <div>
+        <p class="eyebrow">Chapter index</p>
+        <h2 id="chapters-heading" class="mt-1.5 font-display text-2xl text-gold-bright">Chapters 1-10</h2>
+      </div>
+      <p class="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-faint">{MANGA.schedule}</p>
+    </div>
+
+    <div class="space-y-9">
+      {grouped.map((group) => (
+        <div>
+          <div class="mb-3 flex items-center gap-3">
+            <span class="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-gold">{group.arc}</span>
+            <span class="h-px flex-1 bg-gradient-to-r from-gold/25 to-transparent"></span>
+            <span class="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-faint">{group.chapters.length} chapters</span>
+          </div>
+
+          <div class="divide-y divide-edge-soft border border-edge bg-panel/40">
+            {group.chapters.map((chapter) => (
+              <article id={`chapter-${chapter.number}`} class="group grid gap-4 p-5 transition hover:bg-white/[0.02] sm:grid-cols-[4rem_minmax(0,1fr)_auto]">
+                <div class="flex items-center gap-3 sm:block">
+                  <span class="font-display text-3xl leading-none text-gold/35 transition group-hover:text-gold/70">
+                    {String(chapter.number).padStart(2, '0')}
+                  </span>
+                  <span class="block font-mono text-[0.46rem] uppercase tracking-[0.1em] text-faint sm:mt-1">Chapter</span>
+                </div>
+
+                <div class="min-w-0">
+                  <h3 class="font-display text-lg leading-snug text-parchment group-hover:text-gold-bright">{chapter.title}</h3>
+                  <p class="mt-1.5 max-w-3xl text-[0.8rem] leading-relaxed text-muted">{chapter.logline}</p>
+                  <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.5rem] uppercase tracking-[0.08em] text-faint">
+                    <span class="flex items-center gap-1"><Icon name="clock" size={10} /> {chapter.release}</span>
+                    <span class="h-1 w-1 rotate-45 bg-gold-dim"></span>
+                    <span>{chapter.pages} pages</span>
+                    <span class="h-1 w-1 rotate-45 bg-gold-dim"></span>
+                    <span class="text-gold-dim">
+                      Card:{' '}
+                      {chapter.card ? (
+                        <a href={`/cards/#card-${chapter.card.id}`} class="transition hover:text-gold">
+                          {chapter.featuredCard}
+                        </a>
+                      ) : (
+                        chapter.featuredCard
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-end">
+                  {chapter.card ? (
+                    <a
+                      href={`/cards/#card-${chapter.card.id}`}
+                      class="group/card block w-16 sm:w-[4.5rem]"
+                      title={`${chapter.card.name} in the Oracle`}
+                    >
+                      <img
+                        src={chapter.card.image}
+                        alt={`${chapter.card.name} card`}
+                        loading="lazy"
+                        class="w-full rounded-sm border border-edge transition group-hover/card:border-gold/40"
+                      />
+                      <span class="mt-1 block text-center font-mono text-[0.42rem] uppercase tracking-[0.06em] text-faint transition group-hover/card:text-gold">
+                        {chapter.card.code}
+                      </span>
+                    </a>
+                  ) : (
+                    <span class="grid h-9 w-9 place-items-center border border-edge text-faint">
+                      <Icon name="book" size={14} />
+                    </span>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mt-10 grid gap-3 sm:grid-cols-2">
+    <div class="border border-edge bg-panel/40 p-5">
+      <h2 class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-gold-dim">Credits</h2>
+      <dl class="mt-3 space-y-2 text-[0.78rem]">
+        <div class="flex justify-between gap-3 border-b border-dashed border-edge-soft pb-2">
+          <dt class="text-faint">Story</dt><dd class="text-right text-muted">{MANGA.author}</dd>
+        </div>
+        <div class="flex justify-between gap-3 border-b border-dashed border-edge-soft pb-2">
+          <dt class="text-faint">Art</dt><dd class="text-right text-muted">{MANGA.art}</dd>
+        </div>
+        <div class="flex justify-between gap-3">
+          <dt class="text-faint">Serialization</dt><dd class="text-right text-muted">{MANGA.site}</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="border border-edge bg-panel/40 p-5">
+      <h2 class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-gold-dim">Lore archive</h2>
+      <p class="mt-3 text-[0.78rem] leading-relaxed text-muted">
+        Every card in the First Edition is indexed to a chapter appearance. Browse the same
+        checklist the manga archive uses, complete with a JSON schema for all 322 entries.
+      </p>
+      <a href="/cards/" class="mt-3 inline-flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-gold transition hover:text-gold-bright">
+        Open the Oracle <Icon name="arrow" size={12} />
+      </a>
+    </div>
+  </section>
+</BaseLayout>

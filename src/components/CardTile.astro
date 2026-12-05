@@ -1,0 +1,75 @@
+---
+import type { Card } from '../lib/cards';
+import { FACTION_TONE, RARITY_TONE } from '../lib/cards';
+import { entityHref } from '../lib/entities';
+import { FACTION_ART, type FactionKey } from '../data/artwork';
+
+interface Props {
+  card: Card;
+}
+
+const { card } = Astro.props;
+const tone = FACTION_TONE[card.faction];
+const rarityTone = RARITY_TONE[card.rarity];
+const emblem = FACTION_ART[card.faction.toLowerCase() as FactionKey];
+const body =
+  card.power !== null && card.health !== null ? `${card.power}/${card.health}` : null;
+const meta = [card.type, ...card.keywords, body].filter(Boolean).join(' · ');
+---
+
+<article
+  class="group scroll-mt-24"
+  style={`--faction-tone:${tone};--rarity-tone:${rarityTone}`}
+>
+  <a
+    href={card.image}
+    target="_blank"
+    rel="noreferrer"
+    class="relative block overflow-hidden rounded-[0.3rem] border border-edge bg-ink shadow-relic transition duration-300 hover:-translate-y-1 hover:border-gold/40"
+    aria-label={`${card.name}, ${card.collectorNumber} - open the full card art`}
+  >
+    <img
+      src={card.image}
+      alt={`${card.name}, ${card.rarity} ${card.faction} ${card.type} card`}
+      width="890"
+      height="1186"
+      loading="lazy"
+      decoding="async"
+      class="aspect-[890/1186] w-full object-cover transition duration-500 group-hover:scale-[1.015]"
+    />
+    <span
+      class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-ink/90 to-transparent px-2.5 pb-2 pt-6 font-mono text-[0.46rem] uppercase tracking-[0.12em] opacity-0 transition group-hover:opacity-100"
+    >
+      <span style={`color:${rarityTone}`}>{card.rarity}</span>
+      <span class="text-gold">Open card</span>
+    </span>
+  </a>
+
+  <div class="mt-2 flex items-start gap-2">
+    <span
+      class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full border"
+      style={`border-color:${tone}44;background:${tone}0d`}
+    >
+      <img src={emblem.icon} alt="" loading="lazy" class="h-6 w-6 object-contain" />
+    </span>
+    <div class="min-w-0 flex-1">
+      <h3 class="truncate font-display text-[0.8rem] leading-tight text-gold-bright" title={card.name}>
+        {card.name}
+      </h3>
+      <p class="mt-0.5 truncate font-mono text-[0.46rem] uppercase tracking-[0.08em] text-faint">
+        {meta}
+      </p>
+      {card.type === 'Entity' && (
+        <a
+          href={entityHref(card)}
+          class="mt-1 inline-flex items-center gap-1 font-mono text-[0.44rem] uppercase tracking-[0.1em] text-gold-dim transition hover:text-gold"
+        >
+          Entity dossier <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+    <span class="shrink-0 font-mono text-[0.46rem] tracking-[0.06em] text-faint">
+      {card.code.replace('AWK_', '#')}
+    </span>
+  </div>
+</article>

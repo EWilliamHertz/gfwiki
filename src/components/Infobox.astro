@@ -1,0 +1,197 @@
+---
+import Icon from './Icon.astro';
+import { FACTION_ART, type FactionKey } from '../data/artwork';
+
+interface StatRow {
+  label: string;
+  value: string;
+}
+
+interface RelatedLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  kind?: string;
+  image?: string;
+  imageAlt?: string;
+  faction?: string;
+  factionKey?: FactionKey;
+  element?: string;
+  citadel?: string;
+  order?: string;
+  classes?: string[];
+  firstAppearance?: string;
+  stats?: StatRow[];
+  related?: RelatedLink[];
+  tone?: string;
+  sigil?: string;
+}
+
+const {
+  title,
+  subtitle,
+  kind = 'Canon entry',
+  image,
+  imageAlt,
+  faction,
+  factionKey,
+  element,
+  citadel,
+  order,
+  classes = [],
+  firstAppearance,
+  stats = [],
+  related = [],
+  tone = '#d4b273',
+  sigil = 'star',
+} = Astro.props;
+
+const facts: StatRow[] = [
+  ...(element ? [{ label: 'Element', value: element }] : []),
+  ...(citadel ? [{ label: 'Citadel / location', value: citadel }] : []),
+  ...(order ? [{ label: 'Order', value: order }] : []),
+  ...(classes.length ? [{ label: 'Classes', value: classes.join(' / ') }] : []),
+  ...(firstAppearance ? [{ label: 'First appearance', value: firstAppearance }] : []),
+];
+
+const sigilName = factionKey === 'solari' ? 'sun' : factionKey === 'umbri' ? 'moon' : factionKey === 'terra' ? 'leaf' : factionKey === 'aether' ? 'star' : sigil;
+const factionArt = factionKey ? FACTION_ART[factionKey] : undefined;
+---
+
+<aside
+  class="infobox panel relative overflow-hidden"
+  style={`--tone:${tone}`}
+  aria-label={`${title} infobox`}
+>
+  <div class="h-[3px] w-full" style={`background:linear-gradient(90deg, transparent, ${tone}, transparent)`}></div>
+
+  <header class="border-b border-edge-soft px-4 pb-3.5 pt-4 text-center">
+    <p class="eyebrow" style={`color:${tone}`}>{kind}</p>
+    <div class="mt-1.5 flex items-center justify-center gap-2">
+      {factionArt && (
+        <img src={factionArt.icon} alt="" loading="lazy" class="h-5 w-5 shrink-0 object-contain" />
+      )}
+      <h2 class="font-display text-[1.15rem] leading-tight text-gold-bright">{title}</h2>
+      {factionArt && (
+        <img src={factionArt.icon} alt="" loading="lazy" class="h-5 w-5 shrink-0 object-contain" />
+      )}
+    </div>
+    {subtitle && <p class="mt-1 text-[0.7rem] italic text-muted">{subtitle}</p>}
+  </header>
+
+  <div class="relative aspect-[3/2] w-full overflow-hidden border-b border-edge-soft bg-ink">
+    {image ? (
+      <>
+        <img
+          src={image}
+          alt={imageAlt ?? title}
+          loading="lazy"
+          class="h-full w-full object-cover opacity-95 transition duration-700 hover:scale-[1.03]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent"></div>
+        <span class="absolute bottom-2 left-3 font-mono text-[0.52rem] uppercase tracking-[0.16em] text-gold/70">
+          Codex archive image
+        </span>
+      </>
+    ) : (
+      <div
+        class="relative grid h-full w-full place-items-center bg-grid"
+        style={`background-color:${tone}08`}
+      >
+        <div class="absolute inset-0" style={`background:radial-gradient(ellipse at 50% 40%, ${tone}26, transparent 68%)`}></div>
+        <div class="relative flex flex-col items-center gap-2.5">
+          {factionArt ? (
+            <img
+              src={factionArt.icon}
+              alt={factionArt.alt}
+              loading="lazy"
+              class="h-24 w-24 object-contain drop-shadow-[0_0_18px_rgba(0,0,0,0.55)]"
+            />
+          ) : (
+            <span
+              class="grid h-16 w-16 place-items-center rounded-full border"
+              style={`border-color:${tone}55;color:${tone};background:${tone}0d`}
+            >
+              <Icon name={sigilName} size={30} strokeWidth={1.1} />
+            </span>
+          )}
+          <span class="font-mono text-[0.5rem] uppercase tracking-[0.22em] text-faint">
+            {factionArt ? `${faction} archive emblem` : 'Illustration pending'}
+          </span>
+        </div>
+        <div class="absolute inset-2 border" style={`border-color:${tone}22`}></div>
+      </div>
+    )}
+  </div>
+
+  {faction && (
+    <div class="border-b border-edge-soft px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-faint">Covenant</span>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.1em]"
+          style={`border-color:${tone}44;color:${tone};background:${tone}0f`}
+        >
+          {factionArt ? (
+            <img src={factionArt.icon} alt="" loading="lazy" class="h-4 w-4 object-contain" />
+          ) : (
+            <span class="h-1.5 w-1.5 rotate-45" style={`background:${tone}`}></span>
+          )}
+          {faction}
+        </span>
+      </div>
+    </div>
+  )}
+
+  {facts.length > 0 && (
+    <dl class="divide-y divide-edge-soft border-b border-edge-soft text-[0.72rem]">
+      {facts.map((fact) => (
+        <div class="grid grid-cols-[7.5rem_1fr] gap-2 px-4 py-2">
+          <dt class="font-mono text-[0.53rem] uppercase tracking-[0.12em] text-faint">{fact.label}</dt>
+          <dd class="text-right leading-snug text-parchment/90">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+
+  {stats.length > 0 && (
+    <section class="border-b border-edge-soft px-4 py-3">
+      <h3 class="mb-2 text-center font-mono text-[0.55rem] uppercase tracking-[0.18em]" style={`color:${tone}`}>
+        Statistics
+      </h3>
+      <dl class="space-y-1.5 text-[0.72rem]">
+        {stats.map((stat) => (
+          <div class="flex items-baseline justify-between gap-3 border-b border-dashed border-edge-soft/70 pb-1.5 last:border-0 last:pb-0">
+            <dt class="shrink-0 text-faint">{stat.label}</dt>
+            <dd class="text-right leading-snug text-parchment/90">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section class="px-4 py-3">
+      <h3 class="mb-2 font-mono text-[0.55rem] uppercase tracking-[0.18em] text-faint">Related articles</h3>
+      <ul class="space-y-1.5">
+        {related.map((link) => (
+          <li>
+            <a href={link.href} class="group flex items-start gap-2 text-[0.72rem] text-muted transition hover:text-gold">
+              <span class="mt-[0.42em] h-1 w-1 shrink-0 rotate-45 bg-gold-dim transition group-hover:bg-gold"></span>
+              <span class="leading-snug">{link.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <footer class="flex items-center justify-between border-t border-edge-soft bg-ink/40 px-4 py-2.5">
+    <span class="font-mono text-[0.5rem] uppercase tracking-[0.14em] text-faint">Canon - verified</span>
+    <span class="font-mono text-[0.5rem] uppercase tracking-[0.14em]" style={`color:${tone}aa`}>GlimmerFall</span>
+  </footer>
+</aside>

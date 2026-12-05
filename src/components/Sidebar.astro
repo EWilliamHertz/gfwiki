@@ -1,0 +1,181 @@
+---
+import type { NavGroup } from '../lib/wiki';
+import { CATEGORIES } from '../lib/site';
+import { FACTION_ART, type FactionKey } from '../data/artwork';
+import Icon from './Icon.astro';
+
+interface Props {
+  groups: NavGroup[];
+}
+
+const { groups } = Astro.props;
+const path = Astro.url.pathname;
+
+const glyphs: Record<string, string> = {
+  universe: 'orbit',
+  covenants: 'diamonds',
+  games: 'cards',
+  classes: 'sword',
+  world: 'globe',
+  manga: 'book',
+  entities: 'diamonds',
+  cards: 'cards',
+  ost: 'note',
+};
+
+const references = CATEGORIES.filter((category) => !category.wiki);
+const totalEntries = groups.reduce((total, group) => total + group.entries.length, 0);
+
+function isActiveHref(href: string): boolean {
+  const clean = href.replace(/\/$/, '');
+  return path === clean || path === `${clean}/`;
+}
+---
+
+<div
+  id="sidebar-overlay"
+  class="fixed inset-0 z-40 hidden bg-ink/75 backdrop-blur-sm lg:hidden"
+  aria-hidden="true"
+></div>
+
+<aside
+  id="wiki-sidebar"
+  class="fixed inset-y-0 left-0 z-50 flex w-[18.5rem] -translate-x-full flex-col border-r border-edge bg-ink-2/98 transition-transform duration-300 lg:sticky lg:top-16 lg:z-20 lg:h-[calc(100vh-4rem)] lg:w-[17rem] lg:translate-x-0 lg:border-r lg:bg-transparent lg:transition-none"
+  aria-label="Wiki navigation"
+>
+  <div class="flex h-16 shrink-0 items-center justify-between border-b border-edge-soft px-5 lg:hidden">
+    <span class="font-display text-sm tracking-[0.2em] text-gold">NAVIGATION</span>
+    <button
+      type="button"
+      id="sidebar-close"
+      class="grid h-8 w-8 place-items-center rounded-sm border border-edge text-muted hover:text-gold"
+      aria-label="Close navigation"
+    >
+      <Icon name="close" size={16} />
+    </button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto overscroll-contain px-3 py-5">
+    <div class="mb-4 flex items-center justify-between px-2">
+      <span class="eyebrow">The Compendium</span>
+      <span class="font-mono text-[0.6rem] text-faint">{totalEntries} articles</span>
+    </div>
+
+    <nav aria-label="Categories">
+      {groups.map((group) => {
+        const active = path.startsWith(`/wiki/${group.category.key}/`);
+        return (
+          <details
+            class="sidebar-group group mb-0.5"
+            data-sidebar-group={group.category.key}
+            open={active}
+          >
+            <summary
+              class="flex cursor-pointer list-none items-center gap-2.5 rounded-sm px-2 py-2 text-sm text-muted transition hover:bg-white/[0.03] hover:text-parchment [&::-webkit-details-marker]:hidden"
+            >
+              <span
+                class="grid h-6 w-6 shrink-0 place-items-center rounded-full border"
+                style={`border-color:${group.category.tone}33;color:${group.category.tone};background:${group.category.tone}0f`}
+              >
+                <Icon name={glyphs[group.category.key] ?? 'sparkle'} size={13} />
+              </span>
+              <span class="flex-1 truncate">{group.category.label}</span>
+              <span class="font-mono text-[0.58rem] text-faint">{group.entries.length}</span>
+              <Icon name="chevron" size={12} class="chevron shrink-0 text-faint transition-transform duration-200 group-open:rotate-90" />
+            </summary>
+            <div class="mb-2 ml-[1.15rem] border-l border-edge-soft pl-2.5">
+              <a
+                href={group.category.href}
+                class="mb-1 flex items-center gap-1.5 py-1 pl-2 font-mono text-[0.56rem] uppercase tracking-[0.14em] text-gold-dim transition hover:text-gold"
+              >
+                Portal index <Icon name="arrow" size={10} />
+              </a>
+              {group.entries.map((entry) => {
+                const emblem = entry.factionKey
+                  ? FACTION_ART[entry.factionKey as FactionKey]
+                  : undefined;
+                return (
+                  <a
+                    href={entry.href}
+                    data-article
+                    class:list={[
+                      'flex items-center gap-1.5 border-l-2 py-1.5 pl-2 pr-1 text-[0.8rem] leading-snug transition',
+                      isActiveHref(entry.href)
+                        ? 'border-gold bg-gold/[0.06] text-gold-bright'
+                        : 'border-transparent text-muted hover:border-edge hover:text-parchment',
+                    ]}
+                    aria-current={isActiveHref(entry.href) ? 'page' : undefined}
+                  >
+                    {emblem && (
+                      <img
+                        src={emblem.icon}
+                        alt=""
+                        loading="lazy"
+                        class="h-4 w-4 shrink-0 object-contain"
+                      />
+                    )}
+                    <span class="min-w-0 flex-1 truncate">{entry.title}</span>
+                    {emblem && (
+                      <img
+                        src={emblem.icon}
+                        alt=""
+                        loading="lazy"
+                        class="h-3 w-3 shrink-0 object-contain opacity-65"
+                      />
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </details>
+        );
+      })}
+    </nav>
+
+    <div class="mb-4 mt-7 px-2">
+      <span class="eyebrow">Reference</span>
+    </div>
+    <div class="space-y-0.5">
+      {references.map((category) => (
+        <a
+          href={category.href}
+          class:list={[
+            'flex items-center gap-2.5 rounded-sm px-2 py-2 text-sm transition',
+            isActiveHref(category.href.replace(/\/$/, '') + '/')
+              ? 'bg-gold/[0.06] text-gold-bright'
+              : 'text-muted hover:bg-white/[0.03] hover:text-parchment',
+          ]}
+        >
+          <span
+            class="grid h-6 w-6 shrink-0 place-items-center rounded-full border"
+            style={`border-color:${category.tone}33;color:${category.tone};background:${category.tone}0f`}
+          >
+            <Icon name={glyphs[category.key] ?? 'sparkle'} size={13} />
+          </span>
+          <span class="flex-1 truncate">{category.label}</span>
+          <Icon name="arrow" size={12} class="text-faint" />
+        </a>
+      ))}
+    </div>
+
+    <div class="mt-8 rounded-sm border border-edge-soft bg-panel/50 p-3.5">
+      <p class="font-mono text-[0.56rem] uppercase tracking-[0.16em] text-gold-dim">Archive status</p>
+      <p class="mt-2 text-xs leading-relaxed text-muted">
+        Canon reference compiled from the Hatake Kommanditbolag source bible.
+      </p>
+      <a href="/wiki/universe/primordial-shattering/" class="mt-3 inline-flex items-center gap-1.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-gold hover:text-gold-bright">
+        Begin at the Shattering <Icon name="arrow" size={11} />
+      </a>
+    </div>
+  </div>
+
+  <div class="shrink-0 border-t border-edge-soft p-3">
+    <button
+      type="button"
+      data-random-article
+      class="flex w-full items-center justify-center gap-2 rounded-sm border border-gold/25 bg-gold/[0.04] px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-gold transition hover:border-gold/50 hover:bg-gold/[0.08]"
+    >
+      <Icon name="shuffle" size={13} /> Random article
+    </button>
+  </div>
+</aside>

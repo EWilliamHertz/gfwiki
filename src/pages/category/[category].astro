@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { CATEGORIES, type CategoryMeta, wikiUrl } from '../../lib/site';
+import { GAMES } from '../../data/games';
+import GameCard from '../../components/GameCard.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wiki');
+  return CATEGORIES.filter((category) => category.wiki).map((category) => ({
+    params: { category: category.key },
+    props: {
+      category,
+      entries: entries
+        .filter((entry) => entry.data.category === category.key)
+        .sort(
+          (a, b) =>
+            a.data.sortOrder - b.data.sortOrder || a.data.title.localeCompare(b.data.title)
+        ),
+    },
+  }));
+}
+
+interface Props {
+  category: CategoryMeta;
+  entries: CollectionEntry<'wiki'>[];
+}
+
+const { category, entries } = Astro.props;
+
+const glyphs: Record<string, string> = {
+  universe: 'orbit',
+  covenants: 'diamonds',
+  games: 'cards',
+  classes: 'sword',
+  world: 'globe',
+  manga: 'book',
+  entities: 'diamonds',
+};
+
+const otherPortals = CATEGORIES.filter((item) => item.key !== category.key);
+
+const crumbs = [
+  { label: 'Codex', href: '/' },
+  { label: category.label },
+];
+---
+
+<BaseLayout title={category.label} description={category.blurb}>
+  <Breadcrumbs items={crumbs} />
+
+  <header class="relative overflow-hidden border-b border-edge pb-8">
+    <div
+      class="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full opacity-20 blur-3xl"
+      style={`background:${category.tone}`}
+      aria-hidden="true"
+    ></div>
+    <div class="relative flex flex-wrap items-start gap-5">
+      <span
+        class="grid h-14 w-14 shrink-0 place-items-center border"
+        style={`border-color:${category.tone}44;color:${category.tone};background:${category.tone}0d`}
+      >
+        <Icon name={glyphs[category.key] ?? 'sparkle'} size={26} />
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="eyebrow">Portal {category.index} / {entries.length} articles</p>
+        <h1 class="mt-2 font-display text-3xl text-gold-bright sm:text-4xl">{category.label}</h1>
+        <p class="mt-3 max-w-2xl text-[0.92rem] leading-relaxed text-muted">{category.blurb}</p>
+      </div>
+    </div>
+
+    <div class="relative mt-6 flex flex-wrap gap-2">
+      {Array.from(new Set(entries.flatMap((entry) => entry.data.tags))).slice(0, 8).map((tag) => (
+        <span class="rounded-sm border border-edge-soft px-2 py-0.5 font-mono text-[0.52rem] uppercase tracking-[0.1em] text-faint">
+          {tag}
+        </span>
+      ))}
+    </div>
+  </header>
+
+  <section class="mt-7" aria-label={`${category.label} articles`}>
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {entries.map((entry) => (
+        <ArticleCard
+          title={entry.data.title}
+          description={entry.data.description}
+          href={wikiUrl(entry.id)}
+          kind={entry.data.kind}
+          tone={category.tone}
+          tags={entry.data.tags}
+          image={entry.data.image}
+          featured={entry.data.featured}
+        />
+      ))}
+    </div>
+  </section>
+
+  {category.key === 'manga' && (
+    <a href="/manga/" class="mt-4 flex items-center justify-between gap-4 border border-gold/25 bg-gold/[0.04] px-5 py-4 transition hover:border-gold/50 hover:bg-gold/[0.07]">
+      <div>
+        <p class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-gold-dim">Complete chapter index</p>
+        <p class="mt-1 font-display text-lg text-gold-bright">The Fractured Nexus - Chapters 1-10</p>
+      </div>
+      <Icon name="arrow" size={18} class="text-gold" />
+    </a>
+  )}
+
+  {category.key === 'games' && (
+    <>
+    <div class="mt-8">
+      <div class="mb-3 flex items-center gap-3 border-b border-edge pb-3">
+        <span class="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-gold-dim">The network on GitHub</span>
+        <span class="h-px flex-1 bg-gradient-to-r from-gold/25 to-transparent"></span>
+        <span class="font-mono text-[0.5rem] uppercase tracking-[0.12em] text-faint">{GAMES.length} games</span>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {GAMES.map((game) => <GameCard game={game} />)}
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-3 sm:grid-cols-2">
+      <a href="/cards/" class="group flex items-center justify-between border border-edge bg-panel/50 px-5 py-4 transition hover:border-gold/30">
+        <span>
+          <span class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">Reference</span>
+          <span class="mt-1 block font-display text-lg text-parchment group-hover:text-gold-bright">322-Card Oracle</span>
+        </span>
+        <Icon name="arrow" size={16} class="text-faint group-hover:text-gold" />
+      </a>
+      <a href="/ost/" class="group flex items-center justify-between border border-edge bg-panel/50 px-5 py-4 transition hover:border-gold/30">
+        <span>
+          <span class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">Reference</span>
+          <span class="mt-1 block font-display text-lg text-parchment group-hover:text-gold-bright">Master Realm OST</span>
+        </span>
+        <Icon name="arrow" size={16} class="text-faint group-hover:text-gold" />
+      </a>
+    </div>
+    </>
+  )}
+
+  <section class="mt-14 border-t border-edge pt-7">
+    <div class="mb-4 flex items-center gap-3">
+      <span class="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-gold-dim">Cross-linked portals</span>
+      <span class="h-px flex-1 bg-gradient-to-r from-gold/20 to-transparent"></span>
+    </div>
+    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      {otherPortals.map((portal) => (
+        <a href={portal.href} class="group flex items-center gap-2.5 border border-edge-soft px-3 py-2.5 transition hover:border-gold/25 hover:bg-panel/60">
+          <span class="h-1.5 w-1.5 shrink-0 rotate-45" style={`background:${portal.tone}`}></span>
+          <span class="min-w-0 flex-1 truncate text-[0.78rem] text-muted group-hover:text-parchment">{portal.label}</span>
+          <Icon name="arrow" size={11} class="text-faint" />
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

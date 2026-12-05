@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  kind: string;
+  tone: string;
+  tags?: string[];
+  image?: string;
+  featured?: boolean;
+}
+
+const { title, description, href, kind, tone, tags = [], image, featured = false } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    'group relative flex flex-col overflow-hidden border border-edge bg-panel/80 transition duration-300 hover:border-gold/30 hover:bg-panel',
+    featured ? 'sm:col-span-2' : '',
+  ]}
+>
+  <div class="flex flex-1 flex-col">
+    {image && (
+      <div class="relative aspect-[16/8] overflow-hidden border-b border-edge-soft">
+        <img src={image} alt="" loading="lazy" class="h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-90" />
+        <div class="absolute inset-0 bg-gradient-to-t from-panel via-transparent to-transparent"></div>
+      </div>
+    )}
+    <div class="flex flex-1 flex-col p-5">
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-mono text-[0.55rem] uppercase tracking-[0.16em]" style={`color:${tone}`}>{kind}</span>
+        {featured && <span class="chip">Featured</span>}
+      </div>
+      <h3 class="mt-2 font-display text-lg leading-snug text-parchment transition group-hover:text-gold-bright">
+        {title}
+      </h3>
+      <p class="mt-2 line-clamp-3 text-[0.8rem] leading-relaxed text-muted">{description}</p>
+      <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+        <div class="flex flex-wrap gap-1.5">
+          {tags.slice(0, 2).map((tag) => (
+            <span class="rounded-sm border border-edge-soft px-1.5 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-faint">
+              {tag}
+            </span>
+          ))}
+        </div>
+        <span class="text-faint transition group-hover:translate-x-0.5 group-hover:text-gold">
+          <Icon name="arrow" size={14} />
+        </span>
+      </div>
+    </div>
+  </div>
+</a>

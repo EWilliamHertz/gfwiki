@@ -1,0 +1,151 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Infobox from '../../components/Infobox.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import Icon from '../../components/Icon.astro';
+import { categoryByKey, COVENANT_BY_KEY, wikiUrl } from '../../lib/site';
+import { getSortedArticles } from '../../lib/wiki';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wiki');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'wiki'>;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const category = categoryByKey(entry.data.category)!;
+const covenant = entry.data.factionKey ? COVENANT_BY_KEY[entry.data.factionKey] : undefined;
+const tone = covenant?.tone ?? category.tone;
+
+const sorted = await getSortedArticles();
+const position = sorted.findIndex((item) => item.id === entry.id);
+const previous = position > 0 ? sorted[position - 1] : undefined;
+const next = position >= 0 && position < sorted.length - 1 ? sorted[position + 1] : undefined;
+
+const words = entry.body?.trim().split(/\s+/).length ?? 0;
+const readTime = Math.max(2, Math.round(words / 220));
+
+const crumbs = [
+  { label: 'Codex', href: '/' },
+  { label: category.short, href: category.href },
+  { label: entry.data.title },
+];
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description} image={entry.data.image}>
+  <Breadcrumbs items={crumbs} />
+
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19.5rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
+    <div class="min-w-0">
+      <header id="top" class="animate-fade border-b border-edge pb-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href={category.href} class="font-mono text-[0.58rem] uppercase tracking-[0.18em] transition hover:text-gold" style={`color:${category.tone}`}>
+            {category.label}
+          </a>
+          <span class="text-gold-dim/60">/</span>
+          <span class="font-mono text-[0.58rem] uppercase tracking-[0.16em] text-faint">{entry.data.kind}</span>
+        </div>
+
+        <h1 class="mt-3 font-display text-3xl leading-[1.12] text-gold-bright text-shadow-glow sm:text-4xl xl:text-[2.9rem]">
+          {entry.data.title}
+        </h1>
+
+        <p class="mt-4 max-w-3xl text-[0.98rem] leading-relaxed text-muted">
+          {entry.data.description}
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.55rem] uppercase tracking-[0.13em] text-faint">
+          <span class="flex items-center gap-1.5"><Icon name="clock" size={11} /> {readTime} min read</span>
+          <span class="h-1 w-1 rotate-45 bg-gold-dim"></span>
+          <span>{entry.data.tags.length} tags</span>
+          {entry.data.firstAppearance && (
+            <>
+              <span class="h-1 w-1 rotate-45 bg-gold-dim"></span>
+              <span>First seen: {entry.data.firstAppearance}</span>
+            </>
+          )}
+          <span class="ml-auto hidden items-center gap-1.5 text-gold-dim sm:flex">
+            <Icon name="sparkle" size={11} /> Canon entry
+          </span>
+        </div>
+      </header>
+
+      <article class="article-prose mt-7 animate-fade" data-article-body>
+        <Content />
+      </article>
+
+      {entry.data.related.length > 0 && (
+        <section class="mt-12 border-t border-edge pt-7">
+          <div class="mb-4 flex items-center gap-3">
+            <span class="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-gold-dim">Continue reading</span>
+            <span class="h-px flex-1 bg-gradient-to-r from-gold/25 to-transparent"></span>
+          </div>
+          <div class="grid gap-2 sm:grid-cols-2">
+            {entry.data.related.map((link) => (
+              <a href={link.href} class="group flex items-center justify-between gap-3 border border-edge bg-panel/50 px-4 py-3 transition hover:border-gold/30 hover:bg-panel">
+                <span class="text-sm text-parchment transition group-hover:text-gold-bright">{link.label}</span>
+                <Icon name="arrow" size={13} class="shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-gold" />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <nav class="mt-10 grid gap-2 border-t border-edge pt-6 sm:grid-cols-2" aria-label="Article navigation">
+        {previous ? (
+          <a href={wikiUrl(previous.id)} class="group border border-edge bg-panel/40 p-4 transition hover:border-gold/25">
+            <span class="flex items-center gap-1.5 font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">
+              <Icon name="arrow" size={10} class="rotate-180" /> Previous
+            </span>
+            <span class="mt-1.5 block text-sm text-muted transition group-hover:text-gold">{previous.data.title}</span>
+          </a>
+        ) : (
+          <span class="hidden sm:block"></span>
+        )}
+        {next && (
+          <a href={wikiUrl(next.id)} class="group border border-edge bg-panel/40 p-4 text-right transition hover:border-gold/25">
+            <span class="flex items-center justify-end gap-1.5 font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">
+              Next <Icon name="arrow" size={10} />
+            </span>
+            <span class="mt-1.5 block text-sm text-muted transition group-hover:text-gold">{next.data.title}</span>
+          </a>
+        )}
+      </nav>
+
+      <p class="mt-8 font-mono text-[0.52rem] uppercase leading-relaxed tracking-[0.12em] text-faint">
+        Source: GlimmerFall canon reference - Hatake Kommanditbolag. Cross-checked against the Codex archive.
+      </p>
+    </div>
+
+    <aside class="order-first space-y-5 self-start lg:order-none lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pb-4 lg:pr-1 no-scrollbar">
+      <Infobox
+        title={entry.data.title}
+        subtitle={covenant?.epithet}
+        kind={entry.data.kind}
+        image={entry.data.image}
+        imageAlt={entry.data.imageAlt}
+        faction={entry.data.faction}
+        factionKey={entry.data.factionKey}
+        element={entry.data.element}
+        citadel={entry.data.citadel}
+        order={entry.data.order}
+        classes={entry.data.classes}
+        firstAppearance={entry.data.firstAppearance}
+        stats={entry.data.stats}
+        related={entry.data.related}
+        tone={tone}
+      />
+      <TableOfContents headings={headings} />
+    </aside>
+  </div>
+</BaseLayout>

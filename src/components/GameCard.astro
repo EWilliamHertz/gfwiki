@@ -1,0 +1,65 @@
+---
+import type { GameEntry } from '../data/games';
+import Icon from './Icon.astro';
+
+interface Props {
+  game: GameEntry;
+  compact?: boolean;
+}
+
+const { game, compact = false } = Astro.props;
+---
+
+<article class="group relative flex flex-col overflow-hidden border border-edge bg-panel/70 transition duration-300 hover:border-gold/35 hover:bg-panel">
+  {!compact && (
+    <a href={game.site} target="_blank" rel="noreferrer" class="relative block aspect-[16/9] overflow-hidden border-b border-edge-soft">
+      <img
+        src={game.preview}
+        alt={`${game.title} preview`}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-panel via-transparent to-transparent"></div>
+      <span class="absolute left-3 top-3 border border-gold/30 bg-ink/70 px-2 py-0.5 font-mono text-[0.46rem] uppercase tracking-[0.14em] text-gold backdrop-blur-sm">
+        {game.genre}
+      </span>
+    </a>
+  )}
+
+  <div class="flex flex-1 flex-col p-4">
+    <div class="flex items-start justify-between gap-2">
+      <h3 class="font-display text-base leading-snug text-gold-bright">
+        <a href={game.article} class="transition hover:text-gold">{game.title}</a>
+      </h3>
+      <span class="shrink-0 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-faint">{game.status}</span>
+    </div>
+    <p class="mt-2 line-clamp-2 text-[0.75rem] leading-relaxed text-muted">{game.blurb}</p>
+    <p class="mt-2 font-mono text-[0.48rem] uppercase tracking-[0.1em] text-faint">
+      {game.platform} / {game.stack}
+    </p>
+
+    <div class="mt-auto flex flex-wrap gap-2 border-t border-edge-soft pt-3">
+      <a
+        href={game.site}
+        target="_blank"
+        rel="noreferrer"
+        class="flex items-center gap-1.5 border border-gold/35 bg-gold/[0.05] px-2 py-1 font-mono text-[0.48rem] uppercase tracking-[0.08em] text-gold transition hover:bg-gold/[0.12]"
+      >
+        Play <Icon name="external" size={10} />
+      </a>
+      <a
+        href={game.repo}
+        target="_blank"
+        rel="noreferrer"
+        class="flex items-center gap-1.5 border border-edge px-2 py-1 font-mono text-[0.48rem] uppercase tracking-[0.08em] text-muted transition hover:border-gold/30 hover:text-gold"
+        title={game.repoNote ?? `${game.title} on GitHub`}
+      >
+        GitHub <Icon name="external" size={10} />
+      </a>
+      {game.repoNote && (
+        <span class="self-center font-mono text-[0.42rem] uppercase tracking-[0.06em] text-faint">{game.repoNote}</span>
+      )}
+    </div>
+  </div>
+</article>

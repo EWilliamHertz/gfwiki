@@ -1,0 +1,462 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CardTile from '../components/CardTile.astro';
+import CharacterCard from '../components/CharacterCard.astro';
+import Icon from '../components/Icon.astro';
+import {
+  CARDS,
+  CARD_RARITIES,
+  CARD_TYPES,
+  FACTION_TONE,
+  RARITY_TONE,
+} from '../lib/cards';
+import { FEATURED_ENTITIES } from '../lib/entities';
+import { COVENANTS } from '../lib/site';
+import { BRAND, FACTION_ART, PRODUCTS, type FactionKey } from '../data/artwork';
+
+const crumbs = [
+  { label: 'Codex', href: '/' },
+  { label: '322-Card Oracle' },
+];
+
+const typeCounts = CARD_TYPES.map((type) => ({
+  type,
+  count: CARDS.filter((card) => card.type === type).length,
+}));
+
+const rarityCounts = CARD_RARITIES.map((rarity) => ({
+  rarity,
+  count: CARDS.filter((card) => card.rarity === rarity).length,
+}));
+
+const factionCounts = COVENANTS.map((covenant) => ({
+  ...covenant,
+  count: CARDS.filter((card) => card.faction === covenant.name).length,
+}));
+
+const entityCount = CARDS.filter((card) => card.type === 'Entity').length;
+
+const searchText = (card: (typeof CARDS)[number]) =>
+  [
+    card.name,
+    card.code,
+    card.collectorNumber,
+    card.faction,
+    card.element,
+    card.type,
+    card.rarity,
+    card.keywords.join(' '),
+    card.text,
+    card.flavor ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+---
+
+<BaseLayout
+  title="322-Card Oracle Database"
+  description="The complete GlimmerFall TCG First Edition checklist - all 322 Entities, Rites, Flashes and Relics, with framed card renders, character art, filters and a JSON schema."
+>
+  <Breadcrumbs items={crumbs} />
+
+  <header class="relative overflow-hidden border-b border-edge pb-8">
+    <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/10 blur-3xl"></div>
+    <div class="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div>
+        <p class="eyebrow">Reference VIII / First Edition</p>
+        <h1 class="mt-2 font-display text-3xl leading-tight text-gold-bright sm:text-4xl">
+          The 322-Card Oracle
+        </h1>
+        <p class="mt-3 max-w-2xl text-[0.92rem] leading-relaxed text-muted">
+          Every Entity, Rite, Flash and Relic of <em>First Edition: The Awakening</em>, rendered
+          from the studio's own card archive. Filter by Covenant, card type or rarity, or open any
+          card at full resolution.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span class="chip">322 cards</span>
+          <span class="chip">4 Covenants</span>
+          <span class="chip">Blob art archive</span>
+          <span class="chip">Q4 2026</span>
+        </div>
+      </div>
+
+      <div class="flex items-end gap-6">
+        <div class="text-right">
+          <p class="font-display text-5xl leading-none text-gold">322</p>
+          <p class="mt-1 font-mono text-[0.5rem] uppercase tracking-[0.18em] text-faint">Canon cards</p>
+        </div>
+        <div class="h-14 w-px bg-edge"></div>
+        <div class="text-right">
+          <p class="font-display text-5xl leading-none text-parchment">{entityCount}</p>
+          <p class="mt-1 font-mono text-[0.5rem] uppercase tracking-[0.18em] text-faint">Entities</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="mt-8" aria-labelledby="entities-heading">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="eyebrow">Entity gallery</p>
+        <h2 id="entities-heading" class="mt-1.5 font-display text-2xl text-gold-bright">
+          Entities of the First Edition
+        </h2>
+        <p class="mt-1.5 max-w-2xl text-[0.84rem] leading-relaxed text-muted">
+          The four flagship Entities, drawn from the set's portrait archive. Every one of the
+          {' '}{entityCount} Entities has its own dossier in the Entity Archive.
+        </p>
+      </div>
+      <a href="/entities/" class="flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-gold-dim transition hover:text-gold">
+        {entityCount} Entity dossiers <Icon name="arrow" size={12} />
+      </a>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {FEATURED_ENTITIES.map((card) => <CharacterCard card={card} />)}
+    </div>
+  </section>
+
+  <section class="mt-10" aria-label="Oracle filters">
+    <div class="border border-edge bg-panel/50 p-3.5">
+      <div class="mb-3 flex flex-wrap gap-1.5 border-b border-edge-soft pb-3">
+        {factionCounts.map((faction) => (
+          <button
+            type="button"
+            data-faction-filter={faction.name}
+            class="group flex items-center gap-1.5 border px-2 py-1 font-mono text-[0.55rem] uppercase tracking-[0.08em] transition hover:bg-white/[0.04]"
+            style={`border-color:${faction.tone}33;color:${faction.tone};background:${faction.tone}0a`}
+            title={`Filter the Oracle by ${faction.name}`}
+          >
+            <img
+              src={FACTION_ART[faction.key].icon}
+              alt=""
+              loading="lazy"
+              class="h-4 w-4 object-contain"
+            />
+            {faction.name}
+            <span class="text-faint">{faction.count}</span>
+          </button>
+        ))}
+        <span class="ml-auto self-center font-mono text-[0.5rem] uppercase tracking-[0.1em] text-faint">
+          Click an emblem to filter
+        </span>
+      </div>
+
+      <div class="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_11rem_10rem_10rem_auto]">
+        <label class="relative block">
+          <span class="sr-only">Search cards</span>
+          <Icon name="search" size={15} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+          <input
+            id="card-search"
+            type="search"
+            placeholder="Search name, rules text, keyword, collector number..."
+            autocomplete="off"
+            class="h-9 w-full rounded-sm border border-edge bg-ink pl-9 pr-3 text-[0.78rem] text-parchment outline-none transition placeholder:text-faint focus:border-gold/45"
+          />
+        </label>
+
+        <label>
+          <span class="sr-only">Filter by Covenant</span>
+          <select id="filter-covenant" class="h-9 w-full appearance-none rounded-sm border border-edge bg-ink px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted outline-none transition focus:border-gold/45">
+            <option value="">All Covenants</option>
+            {COVENANTS.map((covenant) => <option value={covenant.name}>{covenant.name}</option>)}
+          </select>
+        </label>
+
+        <label>
+          <span class="sr-only">Filter by card type</span>
+          <select id="filter-type" class="h-9 w-full appearance-none rounded-sm border border-edge bg-ink px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted outline-none transition focus:border-gold/45">
+            <option value="">All Types</option>
+            {CARD_TYPES.map((type) => <option value={type}>{type}</option>)}
+          </select>
+        </label>
+
+        <label>
+          <span class="sr-only">Filter by rarity</span>
+          <select id="filter-rarity" class="h-9 w-full appearance-none rounded-sm border border-edge bg-ink px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted outline-none transition focus:border-gold/45">
+            <option value="">All Rarities</option>
+            {CARD_RARITIES.map((rarity) => <option value={rarity}>{rarity}</option>)}
+          </select>
+        </label>
+
+        <div class="flex items-center gap-1.5">
+          <div class="flex h-9 items-center rounded-sm border border-edge bg-ink p-0.5" role="group" aria-label="View mode">
+            <button type="button" id="view-grid" aria-pressed="true" class="flex h-7 items-center gap-1.5 rounded-[2px] bg-gold/[0.12] px-2.5 font-mono text-[0.55rem] uppercase tracking-[0.08em] text-gold transition">
+              <Icon name="cards" size={12} /> Grid
+            </button>
+            <button type="button" id="view-table" aria-pressed="false" class="flex h-7 items-center gap-1.5 rounded-[2px] px-2.5 font-mono text-[0.55rem] uppercase tracking-[0.08em] text-faint transition hover:text-muted">
+              <Icon name="layers" size={12} /> Table
+            </button>
+          </div>
+          <button type="button" id="filter-reset" class="h-9 shrink-0 border border-edge px-2.5 font-mono text-[0.55rem] uppercase tracking-[0.08em] text-faint transition hover:border-gold/35 hover:text-gold" title="Reset all filters">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-edge-soft pt-2.5">
+        <p id="card-count" class="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-gold-dim" aria-live="polite">
+          Showing {CARDS.length} of {CARDS.length} cards
+        </p>
+        <p class="font-mono text-[0.52rem] uppercase tracking-[0.1em] text-faint">
+          {typeCounts.map((item) => `${item.type} ${item.count}`).join(' / ')}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards-grid" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5" aria-label="Card grid">
+    {CARDS.map((card) => (
+      <div
+        id={`card-${card.id}`}
+        class="scroll-mt-24"
+        data-card
+        data-number={card.number}
+        data-faction={card.faction}
+        data-type={card.type}
+        data-rarity={card.rarity}
+        data-search={searchText(card)}
+      >
+        <CardTile card={card} />
+      </div>
+    ))}
+  </section>
+
+  <section id="cards-table" class="mt-4 hidden overflow-x-auto border border-edge" aria-label="Card table">
+    <table class="w-full min-w-[62rem] border-collapse text-left">
+      <thead class="bg-gold/[0.06]">
+        <tr class="font-mono text-[0.52rem] uppercase tracking-[0.12em] text-gold">
+          <th class="border-b border-edge px-3 py-2.5 font-medium">#</th>
+          <th class="border-b border-edge px-3 py-2.5 font-medium">Name</th>
+          <th class="border-b border-edge px-3 py-2.5 font-medium">Covenant</th>
+          <th class="border-b border-edge px-3 py-2.5 font-medium">Type</th>
+          <th class="border-b border-edge px-3 py-2.5 font-medium">Rarity</th>
+          <th class="border-b border-edge px-3 py-2.5 text-center font-medium">Cost</th>
+          <th class="border-b border-edge px-3 py-2.5 text-center font-medium">P / H</th>
+          <th class="border-b border-edge px-3 py-2.5 font-medium">Keywords</th>
+          <th class="border-b border-edge px-3 py-2.5 font-medium">Rules</th>
+        </tr>
+      </thead>
+      <tbody>
+        {CARDS.map((card) => (
+          <tr
+            data-card
+            data-number={card.number}
+            data-faction={card.faction}
+            data-type={card.type}
+            data-rarity={card.rarity}
+            data-search={searchText(card)}
+            class="border-b border-edge-soft transition last:border-0 hover:bg-white/[0.02]"
+          >
+            <td class="whitespace-nowrap px-3 py-2.5 font-mono text-[0.58rem] text-faint">{card.collectorNumber}</td>
+            <td class="px-3 py-2.5">
+              <span class="flex items-center gap-2">
+                <img src={FACTION_ART[card.faction.toLowerCase() as FactionKey].icon} alt="" loading="lazy" class="h-4 w-4 object-contain" />
+                <span class="block text-[0.8rem] text-parchment">{card.name}</span>
+              </span>
+              <span class="font-mono text-[0.5rem] uppercase tracking-[0.08em] text-faint">{card.code}</span>
+            </td>
+            <td class="px-3 py-2.5">
+              <span class="inline-flex items-center gap-1.5 font-mono text-[0.55rem] uppercase tracking-[0.06em]" style={`color:${FACTION_TONE[card.faction]}`}>
+                {card.faction}
+              </span>
+            </td>
+            <td class="px-3 py-2.5 text-[0.7rem] text-muted">{card.type}</td>
+            <td class="px-3 py-2.5">
+              <span class="font-mono text-[0.55rem] uppercase tracking-[0.06em]" style={`color:${RARITY_TONE[card.rarity]}`}>{card.rarity}</span>
+            </td>
+            <td class="px-3 py-2.5 text-center font-mono text-[0.7rem] text-parchment">{card.cost}</td>
+            <td class="px-3 py-2.5 text-center font-mono text-[0.65rem] text-muted">
+              {card.power !== null && card.health !== null ? `${card.power}/${card.health}` : '-'}
+            </td>
+            <td class="px-3 py-2.5 font-mono text-[0.55rem] uppercase tracking-[0.04em] text-faint">
+              {card.keywords.length ? card.keywords.join(', ') : '-'}
+            </td>
+            <td class="max-w-[24rem] px-3 py-2.5 text-[0.68rem] leading-relaxed text-muted">
+              {card.text || 'No rules text.'}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <p id="card-empty" class="hidden border border-edge px-4 py-14 text-center text-sm text-muted">
+    No cards match those filters. <button type="button" id="card-empty-reset" class="link-gold">Clear the search</button>.
+  </p>
+
+  <section class="mt-12 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
+    <div class="border border-gold/20 bg-panel/50 p-6">
+      <div class="flex items-center gap-3">
+        <span class="grid h-8 w-8 place-items-center border border-gold/30 text-gold"><Icon name="layers" size={15} /></span>
+        <div>
+          <h2 class="font-display text-lg text-gold-bright">The complete set, served from the archive</h2>
+          <p class="font-mono text-[0.5rem] uppercase tracking-[0.14em] text-faint">Blob manifest / 322 entries</p>
+        </div>
+      </div>
+      <p class="mt-4 text-[0.82rem] leading-relaxed text-muted">
+        Every entry on this page is generated from the studio manifest in Vercel Blob. Framed card
+        renders come from <span class="font-mono text-[0.72rem] text-parchment/80">glimmerfall/awk-cards</span>
+        and each Entity's character art from
+        <span class="font-mono text-[0.72rem] text-parchment/80">glimmerfall/awk-art</span>. When the
+        archive changes, rerun the sync script and rebuild.
+      </p>
+      <ol class="mt-4 space-y-2.5">
+        {[
+          'node scripts/sync-cards.mjs pulls the manifest and regenerates src/data/cards.json.',
+          'Zod validates all 322 entries at build time - ids, enums, costs and art URLs.',
+          'Grid, table, filters, counts and search index all read from the same dataset.',
+        ].map((step, index) => (
+          <li class="flex gap-3 text-[0.78rem] leading-relaxed text-muted">
+            <span class="font-mono text-[0.55rem] text-gold-dim">0{index + 1}</span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href="/schemas/glimmerfall-cards.schema.json" class="flex items-center gap-2 border border-gold/40 bg-gold/[0.06] px-3 py-2 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-gold transition hover:bg-gold/[0.12]" target="_blank" rel="noreferrer">
+          <Icon name="external" size={12} /> JSON Schema
+        </a>
+        <a href={BRAND.manifest} class="flex items-center gap-2 border border-edge px-3 py-2 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/35 hover:text-gold" target="_blank" rel="noreferrer">
+          <Icon name="external" size={12} /> Manifest
+        </a>
+        <span class="flex items-center gap-2 border border-edge px-3 py-2 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-faint">
+          src/data/cards.json
+        </span>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-3 border-t border-edge-soft pt-4">
+        <figure>
+          <img src={BRAND.cardBack} alt="The GlimmerFall card back, a shattered crown around the Crystal Heart" loading="lazy" class="w-full rounded-sm border border-edge object-cover" />
+          <figcaption class="mt-1.5 font-mono text-[0.48rem] uppercase tracking-[0.1em] text-faint">Card back / AWK_000</figcaption>
+        </figure>
+        <figure>
+          <img src={PRODUCTS.boosterBox} alt="The Awakening booster box product render" loading="lazy" class="w-full rounded-sm border border-edge object-cover" />
+          <figcaption class="mt-1.5 font-mono text-[0.48rem] uppercase tracking-[0.1em] text-faint">Booster box / 500 first print</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="border border-edge bg-panel/40 p-6">
+      <h2 class="font-mono text-[0.58rem] uppercase tracking-[0.18em] text-gold-dim">Set composition</h2>
+      <dl class="mt-4 space-y-2.5">
+        {typeCounts.map((item) => (
+          <div class="flex items-center justify-between border-b border-dashed border-edge-soft pb-2 text-[0.78rem] last:border-0">
+            <dt class="text-muted">{item.type}</dt>
+            <dd class="font-mono text-[0.65rem] text-parchment">{item.count} cards</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="mt-5 flex flex-wrap gap-1.5">
+        {rarityCounts.map((item) => (
+          <span class="rounded-sm border border-edge-soft px-1.5 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.06em]" style={`color:${RARITY_TONE[item.rarity]}`}>
+            {item.rarity} {item.count}
+          </span>
+        ))}
+      </div>
+      <p class="mt-5 border-t border-edge-soft pt-3 font-mono text-[0.5rem] uppercase leading-relaxed tracking-[0.1em] text-faint">
+        Cards 001-322 / First Edition: The Awakening / 500 boxes
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('card-search') as HTMLInputElement | null;
+  const covenantSelect = document.getElementById('filter-covenant') as HTMLSelectElement | null;
+  const typeSelect = document.getElementById('filter-type') as HTMLSelectElement | null;
+  const raritySelect = document.getElementById('filter-rarity') as HTMLSelectElement | null;
+  const grid = document.getElementById('cards-grid');
+  const table = document.getElementById('cards-table');
+  const count = document.getElementById('card-count');
+  const empty = document.getElementById('card-empty');
+  const gridButton = document.getElementById('view-grid');
+  const tableButton = document.getElementById('view-table');
+  const resetButton = document.getElementById('filter-reset');
+  const emptyReset = document.getElementById('card-empty-reset');
+  const factionButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-faction-filter]')
+  );
+
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
+  const total = new Set(cards.map((card) => card.dataset.number)).size;
+
+  const apply = () => {
+    if (!searchInput || !covenantSelect || !typeSelect || !raritySelect) return;
+    const query = searchInput.value.trim().toLowerCase();
+    const faction = covenantSelect.value;
+    const type = typeSelect.value;
+    const rarity = raritySelect.value;
+    const matched = new Set<string>();
+
+    for (const card of cards) {
+      const haystack = card.dataset.search ?? '';
+      const visible =
+        (!query || haystack.includes(query)) &&
+        (!faction || card.dataset.faction === faction) &&
+        (!type || card.dataset.type === type) &&
+        (!rarity || card.dataset.rarity === rarity);
+
+      card.classList.toggle('hidden', !visible);
+      if (visible && card.dataset.number) matched.add(card.dataset.number);
+    }
+
+    if (count) {
+      count.textContent = `Showing ${matched.size} of ${total} cards`;
+    }
+    empty?.classList.toggle('hidden', matched.size > 0);
+  };
+
+  const setView = (view: 'grid' | 'table') => {
+    grid?.classList.toggle('hidden', view !== 'grid');
+    table?.classList.toggle('hidden', view !== 'table');
+    gridButton?.setAttribute('aria-pressed', String(view === 'grid'));
+    tableButton?.setAttribute('aria-pressed', String(view === 'table'));
+    gridButton?.classList.toggle('bg-gold/[0.12]', view === 'grid');
+    gridButton?.classList.toggle('text-gold', view === 'grid');
+    gridButton?.classList.toggle('text-faint', view !== 'grid');
+    tableButton?.classList.toggle('bg-gold/[0.12]', view === 'table');
+    tableButton?.classList.toggle('text-gold', view === 'table');
+    tableButton?.classList.toggle('text-faint', view !== 'table');
+    try {
+      localStorage.setItem('glimmerfall:oracle-view', view);
+    } catch {
+      /* storage disabled */
+    }
+  };
+
+  const reset = () => {
+    if (searchInput) searchInput.value = '';
+    if (covenantSelect) covenantSelect.value = '';
+    if (typeSelect) typeSelect.value = '';
+    if (raritySelect) raritySelect.value = '';
+    apply();
+    searchInput?.focus();
+  };
+
+  searchInput?.addEventListener('input', apply);
+  covenantSelect?.addEventListener('change', apply);
+  typeSelect?.addEventListener('change', apply);
+  raritySelect?.addEventListener('change', apply);
+  resetButton?.addEventListener('click', reset);
+  emptyReset?.addEventListener('click', reset);
+  gridButton?.addEventListener('click', () => setView('grid'));
+  tableButton?.addEventListener('click', () => setView('table'));
+
+  factionButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!covenantSelect) return;
+      covenantSelect.value = button.dataset.factionFilter ?? '';
+      apply();
+      document.getElementById('cards-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  try {
+    const stored = localStorage.getItem('glimmerfall:oracle-view');
+    if (stored === 'table') setView('table');
+  } catch {
+    /* storage disabled */
+  }
+</script>

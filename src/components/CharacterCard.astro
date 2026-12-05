@@ -1,0 +1,73 @@
+---
+import type { Card } from '../lib/cards';
+import { FACTION_TONE } from '../lib/cards';
+import { entityHref } from '../lib/entities';
+import { FACTION_ART, type FactionKey } from '../data/artwork';
+
+interface Props {
+  card: Card;
+}
+
+const { card } = Astro.props;
+const tone = FACTION_TONE[card.faction];
+const emblem = FACTION_ART[card.faction.toLowerCase() as FactionKey];
+const body =
+  card.power !== null && card.health !== null ? `${card.power} / ${card.health}` : null;
+---
+
+<a
+  href={entityHref(card)}
+  class="group relative block overflow-hidden border border-edge bg-panel transition duration-300 hover:-translate-y-1 hover:border-gold/40"
+  style={`--tone:${tone}`}
+  aria-label={`${card.name} - ${card.faction} ${card.type}`}
+>
+  <div class="relative aspect-[4/3] overflow-hidden">
+    <img
+      src={card.portrait}
+      alt={`Character art for ${card.name}`}
+      width="1024"
+      height="1024"
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover opacity-90 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-panel via-panel/25 to-transparent"></div>
+    <div
+      class="absolute inset-0"
+      style={`background:radial-gradient(ellipse at 50% 100%, ${tone}22, transparent 62%)`}
+    ></div>
+
+    <span
+      class="absolute left-3 top-3 border px-1.5 py-0.5 font-mono text-[0.46rem] uppercase tracking-[0.14em] backdrop-blur-sm"
+      style={`border-color:${tone}55;color:${tone};background:${tone}14`}
+    >
+      {card.faction}
+    </span>
+
+    <img
+      src={emblem.icon}
+      alt=""
+      loading="lazy"
+      class="absolute right-2 top-2 h-10 w-10 object-contain drop-shadow-[0_0_10px_rgba(0,0,0,0.65)]"
+    />
+
+    <div class="absolute inset-x-0 bottom-0 p-3.5">
+      <p class="font-mono text-[0.46rem] uppercase tracking-[0.14em] text-faint">
+        {card.rarity} {card.type} / {card.code}
+      </p>
+      <h3 class="mt-0.5 font-display text-base leading-tight text-gold-bright">{card.name}</h3>
+    </div>
+  </div>
+
+  <div class="border-t border-edge-soft px-3.5 py-2.5">
+    <p class="line-clamp-2 min-h-[2.4rem] text-[0.7rem] leading-relaxed text-muted">
+      {card.text || 'No rules text on this card.'}
+    </p>
+    <div class="mt-2 flex items-center justify-between gap-2 border-t border-edge-soft pt-2">
+      <span class="font-mono text-[0.48rem] uppercase tracking-[0.1em] text-faint">
+        {card.keywords.length ? card.keywords.join(' / ') : card.element}
+      </span>
+      {body && <span class="font-mono text-[0.55rem] text-parchment/80">{body}</span>}
+    </div>
+  </div>
+</a>

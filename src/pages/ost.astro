@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { formatDuration, OST, TOTAL_SECONDS, TRACKS } from '../data/ost';
+
+const crumbs = [
+  { label: 'Codex', href: '/' },
+  { label: 'Master Realm OST' },
+];
+
+const acts = [...new Set(TRACKS.map((track) => track.act))].map((act) => ({
+  act,
+  tracks: TRACKS.filter((track) => track.act === act),
+}));
+
+const motifTone: Record<string, string> = {
+  Solari: '#e8c06a',
+  Umbri: '#a48bd8',
+  Terra: '#86c79a',
+  Aether: '#8fb8ff',
+  Nexus: '#d4b273',
+};
+
+const waveBars = [18, 34, 26, 46, 30, 54, 22, 40, 58, 28, 44, 20, 36, 50, 24, 42, 30, 48, 20, 38, 52, 26, 44, 18];
+---
+
+<BaseLayout
+  title="Master Realm OST"
+  description="The complete 15-track, 48 kHz orchestral score of the GlimmerFall universe, with act structure and Covenant motifs."
+>
+  <Breadcrumbs items={crumbs} />
+
+  <header class="relative overflow-hidden border border-edge bg-panel/40 p-6 sm:p-8">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-30"></div>
+    <div class="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-celestial/10 blur-3xl"></div>
+
+    <div class="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div>
+        <p class="eyebrow">Reference IX / Master Realm</p>
+        <h1 class="mt-2 font-display text-3xl leading-tight text-gold-bright text-shadow-glow sm:text-4xl">
+          {OST.title}
+        </h1>
+        <p class="mt-1.5 font-mono text-[0.58rem] uppercase tracking-[0.16em] text-gold-dim">{OST.subtitle}</p>
+        <p class="mt-4 max-w-2xl text-[0.92rem] leading-relaxed text-muted">{OST.description}</p>
+
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="chip">15 tracks</span>
+          <span class="chip">48 kHz / 24-bit</span>
+          <span class="chip">4 acts</span>
+          <span class="chip">Dual launch: {OST.release}</span>
+        </div>
+      </div>
+
+      <div class="flex items-end gap-5">
+        <div class="flex h-16 items-end gap-[3px]" aria-hidden="true">
+          {waveBars.map((height, index) => (
+            <span
+              class="w-[3px] bg-gold/50"
+              style={`height:${height}px;opacity:${0.35 + (index % 5) * 0.1}`}
+            ></span>
+          ))}
+        </div>
+        <div class="text-right">
+          <p class="font-display text-4xl leading-none text-gold">{formatDuration(TOTAL_SECONDS)}</p>
+          <p class="mt-1 font-mono text-[0.5rem] uppercase tracking-[0.16em] text-faint">Total runtime</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="mt-8" aria-labelledby="tracklist-heading">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-edge pb-3">
+      <div>
+        <p class="eyebrow">Complete catalog</p>
+        <h2 id="tracklist-heading" class="mt-1.5 font-display text-2xl text-gold-bright">Track list</h2>
+      </div>
+      <p class="font-mono text-[0.52rem] uppercase tracking-[0.1em] text-faint">
+        {OST.composer}
+      </p>
+    </div>
+
+    <div class="space-y-8">
+      {acts.map(({ act, tracks }) => (
+        <div>
+          <div class="mb-2.5 flex items-center gap-3">
+            <span class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-gold">{act}</span>
+            <span class="h-px flex-1 bg-gradient-to-r from-gold/25 to-transparent"></span>
+            <span class="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-faint">
+              {tracks.reduce((sum, track) => sum + track.seconds, 0) >= 60
+                ? `${Math.floor(tracks.reduce((sum, track) => sum + track.seconds, 0) / 60)} min`
+                : `${tracks.reduce((sum, track) => sum + track.seconds, 0)} sec`}
+            </span>
+          </div>
+
+          <ol class="divide-y divide-edge-soft border border-edge bg-panel/40">
+            {tracks.map((track) => (
+              <li id={`track-${track.number}`} class="group grid gap-3 px-4 py-4 transition hover:bg-white/[0.02] sm:grid-cols-[3rem_minmax(0,1fr)_auto_auto] sm:items-start">
+                <div class="flex items-center gap-2.5 sm:block">
+                  <span class="font-mono text-[0.7rem] text-gold/60 transition group-hover:text-gold">
+                    {String(track.number).padStart(2, '0')}
+                  </span>
+                  <span class="mt-1 hidden text-faint sm:block">
+                    <Icon name="note" size={11} />
+                  </span>
+                </div>
+
+                <div class="min-w-0">
+                  <h3 class="font-display text-[0.98rem] leading-snug text-parchment group-hover:text-gold-bright">
+                    {track.title}
+                  </h3>
+                  <p class="mt-1 max-w-3xl text-[0.76rem] leading-relaxed text-muted">{track.description}</p>
+                </div>
+
+                <span
+                  class="inline-flex h-fit items-center gap-1.5 self-center rounded-full border px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em]"
+                  style={`border-color:${motifTone[track.motif]}40;color:${motifTone[track.motif]};background:${motifTone[track.motif]}0d`}
+                >
+                  <span class="h-1 w-1 rotate-45" style={`background:${motifTone[track.motif]}`}></span>
+                  {track.motif}
+                </span>
+
+                <span class="self-center text-right font-mono text-[0.62rem] tracking-[0.06em] text-faint">
+                  {formatDuration(track.seconds)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mt-10 grid gap-3 lg:grid-cols-[1fr_0.9fr]">
+    <div class="border border-edge bg-panel/40 p-6">
+      <h2 class="font-mono text-[0.55rem] uppercase tracking-[0.16em] text-gold-dim">Score notes</h2>
+      <dl class="mt-4 grid gap-3 text-[0.8rem] sm:grid-cols-2">
+        <div>
+          <dt class="text-faint">Composer</dt>
+          <dd class="mt-0.5 text-muted">{OST.composer}</dd>
+        </div>
+        <div>
+          <dt class="text-faint">Format</dt>
+          <dd class="mt-0.5 text-muted">{OST.format}</dd>
+        </div>
+        <div>
+          <dt class="text-faint">Release</dt>
+          <dd class="mt-0.5 text-muted">{OST.release}</dd>
+        </div>
+        <div>
+          <dt class="text-faint">Motifs</dt>
+          <dd class="mt-0.5 text-muted">Four Covenant themes + Nexus</dd>
+        </div>
+      </dl>
+      <p class="mt-4 border-t border-edge-soft pt-3 text-[0.75rem] leading-relaxed text-faint">
+        The score is the canonical interpretation of the four Covenant motifs. In-game arrangements
+        quote these recordings; the title track is the only place all four are played together.
+      </p>
+    </div>
+
+    <div class="flex flex-col justify-between border border-gold/20 bg-gold/[0.03] p-6">
+      <div>
+        <p class="eyebrow">Listen</p>
+        <h2 class="mt-1.5 font-display text-xl text-gold-bright">Streaming at dual launch</h2>
+        <p class="mt-2 text-[0.8rem] leading-relaxed text-muted">
+          The album releases with the GlimmerFall dual launch on December 5, 2026. Track previews
+          play over the game's title screen.
+        </p>
+      </div>
+      <a
+        href="https://glimmerfall.online"
+        target="_blank"
+        rel="noreferrer"
+        class="mt-5 inline-flex w-fit items-center gap-2 border border-gold/40 px-3.5 py-2 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-gold transition hover:bg-gold/[0.08]"
+      >
+        glimmerfall.online <Icon name="external" size={11} />
+      </a>
+    </div>
+  </section>
+</BaseLayout>
