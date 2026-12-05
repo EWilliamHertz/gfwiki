@@ -1,0 +1,482 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PortalCard from '../components/PortalCard.astro';
+import CharacterCard from '../components/CharacterCard.astro';
+import Icon from '../components/Icon.astro';
+import { ARTWORK, BRAND, FACTION_ART } from '../data/artwork';
+import { FEATURED_ENTITIES } from '../lib/entities';
+import { GAMES } from '../data/games';
+import { getFeatured, getSortedArticles } from '../lib/wiki';
+import { CATEGORIES, COVENANTS, wikiUrl } from '../lib/site';
+
+const featured = await getFeatured();
+const articles = await getSortedArticles();
+
+const counts = new Map<string, number>();
+for (const article of articles) {
+  counts.set(article.data.category, (counts.get(article.data.category) ?? 0) + 1);
+}
+
+const countLabel = (key: string) => {
+  if (key === 'cards') return '322 cards';
+  if (key === 'entities') return '151 dossiers';
+  if (key === 'ost') return '15 tracks';
+  if (key === 'manga') return '10 chapters';
+  return `${counts.get(key) ?? 0} articles`;
+};
+
+/** Landing-page treatment for each world; the wiki itself is the seventh door. */
+const NEXUS_TONE: Record<string, { tag: string; badge: string; accent: string; slot: string }> = {
+  online: { tag: '2D MMORPG', badge: '24 ZONES', accent: '#38bdf8', slot: 'lg:translate-y-2' },
+  tcg: { tag: 'TCG & STORE', badge: '322 CARDS', accent: '#f2a900', slot: 'lg:-translate-y-2' },
+  manga: { tag: 'SEASON 1 MANGA', badge: 'CH.01-10', accent: '#c084fc', slot: 'lg:translate-y-2' },
+  idle: { tag: 'IDLE RPG', badge: 'LV.99 SQUADS', accent: '#22e07b', slot: 'lg:-translate-y-2' },
+  crypts: { tag: 'ROGUELIKE', badge: 'TWIN-STICK', accent: '#f59e0b', slot: 'lg:translate-y-3' },
+  chronicles: { tag: 'JRPG', badge: 'CTB / 10 CH.', accent: '#06b6d4', slot: 'lg:-translate-y-2' },
+};
+
+const nexus = GAMES.map((game) => ({
+  ...game,
+  ...(NEXUS_TONE[game.key] ?? { tag: game.genre.toUpperCase(), badge: 'NETWORK', accent: '#d4b273', slot: '' }),
+}));
+
+const wikiFacts = [
+  { value: String(articles.length), label: 'Canon articles' },
+  { value: '151', label: 'Entity dossiers' },
+  { value: '322', label: 'Oracle cards' },
+  { value: '04', label: 'Covenants' },
+];
+---
+
+<BaseLayout fullBleed>
+  <!-- ── Landing hero ─────────────────────────────────────────────────── -->
+  <section class="relative isolate overflow-hidden border-b border-edge/70">
+    <div class="pointer-events-none absolute inset-0 -z-10">
+      <img
+        src={BRAND.heroBackdrop}
+        alt=""
+        aria-hidden="true"
+        class="h-full w-full object-cover object-center opacity-40"
+        fetchpriority="high"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/72 to-ink"></div>
+      <div class="absolute inset-0 bg-grid opacity-20"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,178,115,0.12),transparent_62%)]"></div>
+    </div>
+
+    <div class="mx-auto flex w-full max-w-[1240px] flex-col items-center px-4 pb-14 pt-10 text-center sm:px-6 lg:pb-20 lg:pt-14">
+      <div class="flex items-center gap-4 sm:gap-5">
+        {COVENANTS.map((covenant) => (
+          <img
+            src={FACTION_ART[covenant.key].icon}
+            alt={`${covenant.name} emblem`}
+            width="32"
+            height="32"
+            class="h-7 w-7 object-contain opacity-85 drop-shadow-[0_0_14px_rgba(0,0,0,0.65)] sm:h-8 sm:w-8"
+          />
+        ))}
+      </div>
+
+      <img
+        src={BRAND.logo}
+        alt="The GlimmerFall Codex"
+        width="96"
+        height="96"
+        class="mt-5 h-20 w-20 object-contain drop-shadow-[0_0_28px_rgba(212,178,115,0.4)] sm:h-24 sm:w-24"
+      />
+
+      <p class="eyebrow mt-5">The canon archive of the Fractured Nexus</p>
+
+      <h1 class="mt-3 font-display text-[2.5rem] leading-[1.02] tracking-tight text-gold-bright text-shadow-glow sm:text-[3.6rem] xl:text-[4.35rem]">
+        The GlimmerFall <span class="italic text-gold">Codex</span>
+      </h1>
+
+      <p class="mt-4 font-mono text-[0.58rem] uppercase tracking-[0.3em] text-gold/90 sm:text-[0.66rem]">
+        One Fractured Nexus · Six Worlds · <span class="text-gold-bright">One Codex</span>
+      </p>
+
+      <p class="mt-5 max-w-2xl text-[0.9rem] leading-relaxed text-muted sm:text-[0.98rem]">
+        Every fragment of the Heart in one place: the cosmology, the four Covenants, all 151 Entities,
+        the 322-card Oracle, and every game in the network &mdash; recorded, cross-referenced and open.
+      </p>
+
+      <div class="mt-7 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row">
+        <a
+          href="#archive"
+          class="group inline-flex w-full items-center justify-center gap-2.5 border border-gold/60 bg-gradient-to-b from-gold/25 to-gold/10 px-7 py-3 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-gold-bright shadow-[0_0_32px_rgba(212,178,115,0.20)] backdrop-blur-md transition hover:border-gold hover:bg-gold/25 sm:w-auto"
+        >
+          <Icon name="sparkle" size={14} class="text-gold" />
+          Enter the Codex
+          <Icon name="arrow" size={14} class="text-gold transition group-hover:translate-x-1" />
+        </a>
+        <a
+          href="/entities/"
+          class="inline-flex w-full items-center justify-center gap-2 border border-edge bg-panel/60 px-6 py-3 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-muted backdrop-blur-md transition hover:border-gold/40 hover:text-gold sm:w-auto"
+        >
+          Browse 151 Entities
+        </a>
+      </div>
+
+      <button
+        type="button"
+        data-search-open
+        class="group mt-4 flex w-full max-w-xl items-center gap-3 border border-gold/20 bg-panel/60 px-4 py-3 text-left backdrop-blur-md transition hover:border-gold/45 hover:bg-panel/80"
+        aria-label="Search the Codex"
+      >
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold/25 bg-gold/[0.06] text-gold">
+          <Icon name="search" size={14} />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm text-parchment/90">Search the Codex</span>
+          <span class="mt-0.5 block truncate font-mono text-[0.5rem] uppercase tracking-[0.12em] text-faint">
+            {articles.length} articles / 151 entities / 322 cards / 10 chapters
+          </span>
+        </span>
+        <kbd class="hidden shrink-0 items-center gap-0.5 rounded border border-edge bg-ink px-2 py-1 font-mono text-[0.6rem] text-faint sm:flex">
+          <span class="text-[0.7rem]">Ctrl</span>K
+        </kbd>
+      </button>
+
+      <!-- Seven doors: six worlds plus the Codex. -->
+      <div class="mt-12 w-full border-t border-white/10 pt-7">
+        <div class="mb-5 flex flex-col items-center gap-1.5">
+          <p class="font-mono text-[0.55rem] uppercase tracking-[0.26em] text-gold-dim">The GlimmerFall network</p>
+          <h2 class="font-display text-xl text-gold-bright sm:text-2xl">Seven doors, one Nexus</h2>
+        </div>
+
+        <div class="grid gap-3 text-left sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+          {nexus.map((game) => (
+            <article
+              class:list={[
+                'group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-panel/85 shadow-[0_10px_26px_rgba(0,0,0,0.5)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_16px_34px_rgba(0,0,0,0.6),0_0_22px_rgba(212,178,115,0.18)]',
+                game.slot,
+              ]}
+            >
+              <a href={game.article} class="relative block aspect-[16/9] overflow-hidden border-b border-white/10 bg-ink">
+                <img
+                  src={game.preview}
+                  alt={`${game.title} preview`}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover object-center opacity-85 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-panel/85 via-transparent to-transparent"></div>
+                <span
+                  class="absolute left-2.5 top-2.5 border bg-ink/75 px-1.5 py-0.5 font-mono text-[0.44rem] uppercase tracking-[0.12em] backdrop-blur-sm"
+                  style={`border-color:${game.accent}55;color:${game.accent}`}
+                >
+                  {game.tag}
+                </span>
+                <span class="absolute bottom-2 right-2 rounded-full border border-white/20 bg-ink/80 px-2 py-0.5 font-mono text-[0.42rem] uppercase tracking-[0.1em] text-parchment/85 backdrop-blur-sm">
+                  {game.badge}
+                </span>
+              </a>
+
+              <div class="flex flex-1 flex-col p-3.5">
+                <h3 class="font-display text-[0.95rem] leading-snug text-gold-bright">
+                  <a href={game.article} class="transition hover:text-gold">{game.title}</a>
+                </h3>
+                <p class="mt-1 line-clamp-2 text-[0.7rem] leading-relaxed text-muted">{game.blurb}</p>
+
+                <div class="mt-auto flex items-center justify-between gap-2 pt-3">
+                  <a
+                    href={game.site}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="flex items-center gap-1.5 border border-gold/35 bg-gold/[0.05] px-2 py-1 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-gold transition hover:bg-gold/[0.14]"
+                  >
+                    Play <Icon name="external" size={10} />
+                  </a>
+                  <a
+                    href={game.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="flex items-center gap-1.5 border border-edge px-2 py-1 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/30 hover:text-gold"
+                    title={game.repoNote ?? `${game.title} on GitHub`}
+                  >
+                    GitHub <Icon name="external" size={10} />
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+
+          <!-- Seventh door: this wiki. -->
+          <div
+            class="group relative mt-1 overflow-hidden rounded-xl border border-gold/45 bg-gradient-to-br from-gold/[0.09] via-panel/90 to-panel/95 shadow-[0_14px_36px_rgba(0,0,0,0.55)] backdrop-blur-md sm:col-span-2 lg:col-span-3"
+          >
+            <div class="grid sm:grid-cols-[1.1fr_0.9fr]">
+              <a href="#archive" class="relative block min-h-[13rem] overflow-hidden border-b border-gold/25 sm:border-b-0 sm:border-r">
+                <img
+                  src="/images/codex-plate.jpg"
+                  alt="An obsidian and gold codex tome ringed by the four Covenant emblems"
+                  class="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-panel/90 via-panel/20 to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-panel/70"></div>
+                <span class="absolute left-3 top-3 flex items-center gap-2 border border-gold/45 bg-ink/75 px-2 py-1 backdrop-blur-sm">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-gold"></span>
+                  <span class="font-mono text-[0.46rem] uppercase tracking-[0.16em] text-gold">Plate VII / You are here</span>
+                </span>
+                <div class="absolute inset-x-0 bottom-0 p-4">
+                  <p class="font-mono text-[0.48rem] uppercase tracking-[0.16em] text-gold-dim">The seventh door</p>
+                  <h3 class="mt-1 font-display text-2xl text-gold-bright">The GlimmerFall Codex</h3>
+                </div>
+              </a>
+
+              <div class="flex flex-col justify-between p-4 sm:p-5">
+                <div>
+                  <p class="text-[0.76rem] leading-relaxed text-muted">
+                    The archive itself: {articles.length} canon articles, 151 Entity dossiers, the searchable
+                    Oracle and the network's repositories &mdash; all in one record.
+                  </p>
+                  <dl class="mt-4 grid grid-cols-4 gap-2 border-y border-gold/15 py-3">
+                    {wikiFacts.map((fact) => (
+                      <div>
+                        <dt class="sr-only">{fact.label}</dt>
+                        <dd>
+                          <span class="block font-display text-lg text-gold-bright">{fact.value}</span>
+                          <span class="mt-0.5 block font-mono text-[0.4rem] uppercase leading-tight tracking-[0.08em] text-faint">{fact.label}</span>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <a
+                    href="/entities/"
+                    class="flex items-center gap-1.5 border border-gold/45 bg-gold/[0.08] px-2.5 py-1.5 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-gold-bright transition hover:bg-gold/[0.16]"
+                  >
+                    <Icon name="layers" size={10} /> Entity archive
+                  </a>
+                  <a
+                    href="/cards/"
+                    class="flex items-center gap-1.5 border border-edge px-2.5 py-1.5 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/30 hover:text-gold"
+                  >
+                    <Icon name="cards" size={10} /> 322-card Oracle
+                  </a>
+                  <a
+                    href="/wiki/universe/primordial-shattering/"
+                    class="flex items-center gap-1.5 border border-edge px-2.5 py-1.5 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/30 hover:text-gold"
+                  >
+                    <Icon name="orbit" size={10} /> Start at the Shattering
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[0.5rem] uppercase tracking-[0.14em] text-faint">
+          <a href="/category/games/" class="transition hover:text-gold">All game articles</a>
+          <span class="h-1 w-1 rotate-45 bg-gold/40"></span>
+          <span>Updated for the First Edition</span>
+          <span class="h-1 w-1 rotate-45 bg-gold/40"></span>
+          <a href="/wiki/games/glimmerfall-crypts/" class="transition hover:text-gold">Crypts codex entry</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Archive ──────────────────────────────────────────────────────── -->
+  <div id="archive" class="relative">
+    <div class="mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-12">
+      {featured && (
+        <section class="border-b border-edge py-12" aria-labelledby="featured-heading">
+          <div class="mb-4 flex items-center gap-3">
+            <span class="eyebrow" id="featured-heading">Featured article</span>
+            <span class="h-px flex-1 bg-gradient-to-r from-gold/25 to-transparent"></span>
+            <span class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">01 / Selected</span>
+          </div>
+
+          <a
+            href={wikiUrl(featured.id)}
+            data-article
+            class="group grid overflow-hidden border border-edge bg-panel transition hover:border-gold/35 lg:grid-cols-[1.15fr_0.85fr]"
+          >
+            <div class="relative min-h-[17rem] overflow-hidden">
+              <img
+                src={featured.data.image ?? ARTWORK.nexus.src}
+                alt={featured.data.imageAlt ?? ARTWORK.nexus.alt}
+                loading="lazy"
+                class="h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100"
+              />
+              <div class="absolute inset-0 bg-gradient-to-r from-transparent to-panel/80 lg:to-panel"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-panel/80 to-transparent"></div>
+              <span class="absolute left-4 top-4 flex items-center gap-2 border border-gold/30 bg-ink/70 px-2 py-1 backdrop-blur-sm">
+                <Icon name="sparkle" size={11} class="text-gold" />
+                <span class="font-mono text-[0.5rem] uppercase tracking-[0.16em] text-gold">Featured</span>
+              </span>
+            </div>
+
+            <div class="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+              <p class="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-gold-dim">
+                {featured.data.kind} / Universe &amp; Cosmology
+              </p>
+              <h2 class="mt-2 font-display text-2xl leading-tight text-gold-bright sm:text-3xl">
+                {featured.data.title}
+              </h2>
+              <p class="mt-3 max-w-xl text-[0.88rem] leading-relaxed text-muted">
+                {featured.data.description}
+              </p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                {featured.data.tags.map((tag) => (
+                  <span class="rounded-sm border border-edge-soft px-1.5 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-faint">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <div class="mt-6 flex items-center justify-between border-t border-edge-soft pt-4">
+                <span class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">Read the full entry</span>
+                <span class="flex items-center gap-2 text-sm text-gold transition group-hover:gap-3">
+                  Begin <Icon name="arrow" size={14} />
+                </span>
+              </div>
+            </div>
+          </a>
+        </section>
+      )}
+
+      <section class="border-b border-edge py-12" aria-labelledby="covenants-heading">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Portal index II</p>
+            <h2 id="covenants-heading" class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">The Four Covenants</h2>
+            <p class="mt-2 max-w-xl text-sm text-muted">
+              Four readings of the Crystal Heart. Four plates. One sky that none of them can breathe alone.
+            </p>
+          </div>
+          <a href="/category/covenants/" class="group flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-gold-dim transition hover:text-gold">
+            All covenant articles <Icon name="arrow" size={12} />
+          </a>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {COVENANTS.map((covenant, index) => (
+            <PortalCard
+              name={covenant.name}
+              element={covenant.element}
+              citadel={covenant.citadel}
+              order={covenant.order}
+              href={`/wiki/covenants/${covenant.key}/`}
+              image={ARTWORK[covenant.key].src}
+              imageAlt={ARTWORK[covenant.key].alt}
+              icon={FACTION_ART[covenant.key].icon}
+              tone={covenant.tone}
+              index={index}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section class="border-b border-edge py-12" aria-labelledby="faces-heading">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">From the 322-card Oracle</p>
+            <h2 id="faces-heading" class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">Entities of the First Edition</h2>
+            <p class="mt-2 max-w-xl text-sm text-muted">
+              The four flagship Entities, drawn from the card archive - each with the emblem of the
+              Covenant that remembers them and a full dossier in the Entity Archive.
+            </p>
+          </div>
+          <a href="/entities/" data-article class="group flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-gold-dim transition hover:text-gold">
+            All 151 Entities <Icon name="arrow" size={12} />
+          </a>
+        </div>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {FEATURED_ENTITIES.map((card) => <CharacterCard card={card} />)}
+        </div>
+      </section>
+
+      <section class="py-12" aria-labelledby="explore-heading">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">The complete archive</p>
+            <h2 id="explore-heading" class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">Explore the Codex</h2>
+          </div>
+          <button type="button" data-random-article class="group flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-gold-dim transition hover:text-gold">
+            <Icon name="shuffle" size={12} /> Surprise me
+          </button>
+        </div>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {CATEGORIES.map((category) => (
+            <a
+              href={category.href}
+              data-article
+              class="group relative flex flex-col justify-between overflow-hidden border border-edge bg-panel/60 p-5 transition hover:-translate-y-0.5 hover:border-gold/30 hover:bg-panel"
+            >
+              <span
+                class="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-0 blur-2xl transition duration-500 group-hover:opacity-25"
+                style={`background:${category.tone}`}
+                aria-hidden="true"
+              ></span>
+              <div class="relative flex items-start justify-between">
+                <span
+                  class="grid h-9 w-9 place-items-center border"
+                  style={`border-color:${category.tone}33;color:${category.tone};background:${category.tone}0d`}
+                >
+                  <Icon
+                    name={
+                      category.key === 'universe'
+                        ? 'orbit'
+                        : category.key === 'covenants'
+                          ? 'diamonds'
+                          : category.key === 'games'
+                            ? 'cards'
+                            : category.key === 'classes'
+                              ? 'sword'
+                              : category.key === 'world'
+                                ? 'globe'
+                                : category.key === 'manga'
+                                  ? 'book'
+                                  : category.key === 'cards'
+                                    ? 'layers'
+                                    : 'note'
+                    }
+                    size={16}
+                  />
+                </span>
+                <span class="font-mono text-[0.5rem] uppercase tracking-[0.14em] text-faint">{category.index}</span>
+              </div>
+              <div class="relative mt-5">
+                <h3 class="font-display text-[1.02rem] leading-snug text-parchment group-hover:text-gold-bright">{category.label}</h3>
+                <p class="mt-1.5 line-clamp-2 text-[0.74rem] leading-relaxed text-muted">{category.blurb}</p>
+              </div>
+              <div class="relative mt-4 flex items-center justify-between border-t border-edge-soft pt-2.5">
+                <span class="font-mono text-[0.52rem] uppercase tracking-[0.1em] text-faint">{countLabel(category.key)}</span>
+                <Icon name="arrow" size={12} class="text-faint transition group-hover:translate-x-0.5 group-hover:text-gold" />
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <div class="mx-auto w-full max-w-[1600px] px-4 pb-14 sm:px-8 lg:px-12">
+      <section class="relative overflow-hidden border border-gold/25 bg-panel/50 p-7 sm:p-10">
+        <div class="absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+        <div class="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-gold/10 blur-3xl" aria-hidden="true"></div>
+        <div class="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <p class="eyebrow">Begin at the beginning</p>
+            <h2 class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">The sky broke nine years ago.</h2>
+            <p class="mt-2 max-w-lg text-sm text-muted">
+              Start with the Primordial Shattering and follow the fragments outward - into the Covenants,
+              the games, and the ten chapters that end where the recording begins.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/wiki/universe/primordial-shattering/" class="flex items-center gap-2 border border-gold/50 bg-gold/[0.08] px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.14em] text-gold-bright transition hover:bg-gold/[0.14]">
+              The Shattering <Icon name="arrow" size={12} />
+            </a>
+            <button type="button" data-random-article class="flex items-center gap-2 border border-edge px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.14em] text-muted transition hover:border-gold/35 hover:text-gold">
+              <Icon name="shuffle" size={12} /> Random
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

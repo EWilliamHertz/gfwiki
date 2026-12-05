@@ -1,482 +1,617 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PortalCard from '../components/PortalCard.astro';
-import CharacterCard from '../components/CharacterCard.astro';
 import Icon from '../components/Icon.astro';
-import { ARTWORK, BRAND, FACTION_ART } from '../data/artwork';
-import { FEATURED_ENTITIES } from '../lib/entities';
-import { GAMES } from '../data/games';
-import { getFeatured, getSortedArticles } from '../lib/wiki';
-import { CATEGORIES, COVENANTS, wikiUrl } from '../lib/site';
+import { BRAND, FACTION_ART } from '../data/artwork';
+import { COVENANTS } from '../lib/site';
+import '../styles/global.css';
 
-const featured = await getFeatured();
-const articles = await getSortedArticles();
+/**
+ * A version of the Crypts landing page for the whole network: the same
+ * backdrop, emblems, wordmark and twin-chevron world cards, with the Codex
+ * inserted as the centre tile between the three worlds above and below it.
+ */
 
-const counts = new Map<string, number>();
-for (const article of articles) {
-  counts.set(article.data.category, (counts.get(article.data.category) ?? 0) + 1);
+const BLOB = 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall';
+const MANGA = 'https://uviycqegnbsx1wu2.public.blob.vercel-storage.com/manga/ch-01';
+const CRYPTS = 'https://crypts.glimmerfall.online';
+
+interface Door {
+  id: string;
+  label: string;
+  tag: string;
+  badge: string;
+  accent: string;
+  url: string;
+  visual: 'foil' | 'manga' | 'art' | 'codex';
+  thumb: string;
+  thumbBg?: string;
+  thumbSecondary?: string;
+  hoverThumb?: string;
+  slot: string;
+  current?: boolean;
 }
 
-const countLabel = (key: string) => {
-  if (key === 'cards') return '322 cards';
-  if (key === 'entities') return '151 dossiers';
-  if (key === 'ost') return '15 tracks';
-  if (key === 'manga') return '10 chapters';
-  return `${counts.get(key) ?? 0} articles`;
-};
-
-/** Landing-page treatment for each world; the wiki itself is the seventh door. */
-const NEXUS_TONE: Record<string, { tag: string; badge: string; accent: string; slot: string }> = {
-  online: { tag: '2D MMORPG', badge: '24 ZONES', accent: '#38bdf8', slot: 'lg:translate-y-2' },
-  tcg: { tag: 'TCG & STORE', badge: '322 CARDS', accent: '#f2a900', slot: 'lg:-translate-y-2' },
-  manga: { tag: 'SEASON 1 MANGA', badge: 'CH.01-10', accent: '#c084fc', slot: 'lg:translate-y-2' },
-  idle: { tag: 'IDLE RPG', badge: 'LV.99 SQUADS', accent: '#22e07b', slot: 'lg:-translate-y-2' },
-  crypts: { tag: 'ROGUELIKE', badge: 'TWIN-STICK', accent: '#f59e0b', slot: 'lg:translate-y-3' },
-  chronicles: { tag: 'JRPG', badge: 'CTB / 10 CH.', accent: '#06b6d4', slot: 'lg:-translate-y-2' },
-};
-
-const nexus = GAMES.map((game) => ({
-  ...game,
-  ...(NEXUS_TONE[game.key] ?? { tag: game.genre.toUpperCase(), badge: 'NETWORK', accent: '#d4b273', slot: '' }),
-}));
-
-const wikiFacts = [
-  { value: String(articles.length), label: 'Canon articles' },
-  { value: '151', label: 'Entity dossiers' },
-  { value: '322', label: 'Oracle cards' },
-  { value: '04', label: 'Covenants' },
+const DOORS: Door[] = [
+  {
+    id: 'mmorpg',
+    label: 'GlimmerFall Online',
+    tag: '2D MMORPG',
+    badge: '24 ZONES · PVP',
+    accent: '#38BDF8',
+    url: 'https://www.glimmerfall.online',
+    visual: 'art',
+    thumb: `${BLOB}/awk-art/AWK_001_art.webp`,
+    hoverThumb: `${CRYPTS}/previews/mmorpg.webp`,
+    slot: 'gfp-slot-up-wing gfp-r1c1',
+  },
+  {
+    id: 'tcg',
+    label: 'GlimmerFall TCG',
+    tag: 'TCG & STORE',
+    badge: '✦ HOLO FOIL',
+    accent: '#F2A900',
+    url: 'https://www.glimmerfalltcg.com',
+    visual: 'foil',
+    thumb: `${BLOB}/awk-cards/AWK_011_trim.webp`,
+    thumbBg: `${BLOB}/awk-art/AWK_011_art.webp`,
+    slot: 'gfp-slot-up-peak gfp-r1c2',
+  },
+  {
+    id: 'manga',
+    label: 'GlimmerFall Manga',
+    tag: 'SEASON 1 MANGA',
+    badge: 'CH.01–10',
+    accent: '#C084FC',
+    url: 'https://www.manga.glimmerfall.online',
+    visual: 'manga',
+    thumb: `${MANGA}/001.jpg`,
+    thumbSecondary: `${MANGA}/002.jpg`,
+    slot: 'gfp-slot-up-wing gfp-r1c3',
+  },
+  {
+    id: 'codex',
+    label: 'GlimmerFall Codex',
+    tag: 'THE WIKI',
+    badge: 'PLATE VII',
+    accent: '#F4E3B8',
+    url: '/codex',
+    visual: 'codex',
+    thumb: '/images/codex-plate.jpg',
+    slot: 'gfp-slot-center gfp-r2c2',
+    current: true,
+  },
+  {
+    id: 'idle',
+    label: 'GlimmerFall Idle',
+    tag: 'IDLE RPG',
+    badge: 'LV.99 SQUADS',
+    accent: '#22E07B',
+    url: 'https://www.idle.glimmerfall.online',
+    visual: 'art',
+    thumb: `${BLOB}/awk-art/AWK_055_art.webp`,
+    hoverThumb: `${CRYPTS}/previews/idle.webp`,
+    slot: 'gfp-slot-down-wing gfp-r3c1',
+  },
+  {
+    id: 'crypts',
+    label: 'GlimmerFall: Crypts',
+    tag: 'ROGUELIKE',
+    badge: 'TWIN-STICK',
+    accent: '#F59E0B',
+    url: 'https://www.crypts.glimmerfall.online',
+    visual: 'art',
+    thumb: `${BLOB}/awk-art/AWK_030_art.webp`,
+    hoverThumb: `${CRYPTS}/previews/crypts.webp`,
+    slot: 'gfp-slot-down-valley gfp-r3c2',
+  },
+  {
+    id: 'jrpg',
+    label: 'GlimmerFall Chronicles',
+    tag: 'FF-STYLE JRPG',
+    badge: 'CTB · 10 CH.',
+    accent: '#06B6D4',
+    url: 'https://www.jrpg.glimmerfall.online',
+    visual: 'art',
+    thumb: `${BLOB}/awk-art/AWK_084_art.webp`,
+    hoverThumb: `${CRYPTS}/previews/jrpg.webp`,
+    slot: 'gfp-slot-down-wing gfp-r3c3',
+  },
 ];
 ---
 
-<BaseLayout fullBleed>
-  <!-- ── Landing hero ─────────────────────────────────────────────────── -->
-  <section class="relative isolate overflow-hidden border-b border-edge/70">
-    <div class="pointer-events-none absolute inset-0 -z-10">
-      <img
-        src={BRAND.heroBackdrop}
-        alt=""
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>GlimmerFall | Enter the Nexus</title>
+    <meta
+      name="description"
+      content="One Fractured Nexus, seven doors: GlimmerFall Online, TCG, Manga, Idle, Crypts, Chronicles and the Codex that records them all."
+    />
+    <meta name="theme-color" content="#07080D" />
+    <link rel="icon" type="image/png" href={BRAND.logo} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="bg-[#07080D]">
+    <div class="relative min-h-[100dvh] w-full select-none overflow-x-hidden bg-[#07080D] text-slate-100">
+      <!-- Backdrop: the same hero plate the Crypts landing uses. -->
+      <div
+        class="pointer-events-none fixed inset-0 scale-105 bg-cover bg-center opacity-30"
+        style={`background-image:url(${BRAND.heroBackdrop})`}
         aria-hidden="true"
-        class="h-full w-full object-cover object-center opacity-40"
-        fetchpriority="high"
-      />
-      <div class="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/72 to-ink"></div>
-      <div class="absolute inset-0 bg-grid opacity-20"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,178,115,0.12),transparent_62%)]"></div>
-    </div>
+      ></div>
+      <div class="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#07080D]/80 via-[#07080D]/60 to-[#07080D]" aria-hidden="true"></div>
+      <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(242,169,0,0.10)_0%,transparent_60%)]" aria-hidden="true"></div>
 
-    <div class="mx-auto flex w-full max-w-[1240px] flex-col items-center px-4 pb-14 pt-10 text-center sm:px-6 lg:pb-20 lg:pt-14">
-      <div class="flex items-center gap-4 sm:gap-5">
-        {COVENANTS.map((covenant) => (
+      <div class="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-3 py-8 sm:px-6 sm:py-10">
+        <div class="flex w-full max-w-3xl flex-col items-center text-center">
+          <!-- Covenant emblems -->
+          <div class="mb-2.5 flex items-center gap-4">
+            {COVENANTS.map((covenant) => (
+              <img
+                src={FACTION_ART[covenant.key].icon}
+                alt={covenant.name}
+                width="28"
+                height="28"
+                class="h-7 w-7 object-contain opacity-85"
+              />
+            ))}
+          </div>
+
           <img
-            src={FACTION_ART[covenant.key].icon}
-            alt={`${covenant.name} emblem`}
-            width="32"
-            height="32"
-            class="h-7 w-7 object-contain opacity-85 drop-shadow-[0_0_14px_rgba(0,0,0,0.65)] sm:h-8 sm:w-8"
+            src={BRAND.logo}
+            alt="GlimmerFall"
+            width="96"
+            height="96"
+            class="mb-2 h-20 w-20 object-contain drop-shadow-[0_0_26px_rgba(242,169,0,0.34)] sm:h-24 sm:w-24"
           />
-        ))}
-      </div>
 
-      <img
-        src={BRAND.logo}
-        alt="The GlimmerFall Codex"
-        width="96"
-        height="96"
-        class="mt-5 h-20 w-20 object-contain drop-shadow-[0_0_28px_rgba(212,178,115,0.4)] sm:h-24 sm:w-24"
-      />
+          <h1 class="mb-1 font-display text-3xl font-black tracking-[0.14em] text-white sm:text-4xl">
+            GLIMMER<span class="text-[#F2A900]">FALL</span>
+          </h1>
 
-      <p class="eyebrow mt-5">The canon archive of the Fractured Nexus</p>
-
-      <h1 class="mt-3 font-display text-[2.5rem] leading-[1.02] tracking-tight text-gold-bright text-shadow-glow sm:text-[3.6rem] xl:text-[4.35rem]">
-        The GlimmerFall <span class="italic text-gold">Codex</span>
-      </h1>
-
-      <p class="mt-4 font-mono text-[0.58rem] uppercase tracking-[0.3em] text-gold/90 sm:text-[0.66rem]">
-        One Fractured Nexus · Six Worlds · <span class="text-gold-bright">One Codex</span>
-      </p>
-
-      <p class="mt-5 max-w-2xl text-[0.9rem] leading-relaxed text-muted sm:text-[0.98rem]">
-        Every fragment of the Heart in one place: the cosmology, the four Covenants, all 151 Entities,
-        the 322-card Oracle, and every game in the network &mdash; recorded, cross-referenced and open.
-      </p>
-
-      <div class="mt-7 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row">
-        <a
-          href="#archive"
-          class="group inline-flex w-full items-center justify-center gap-2.5 border border-gold/60 bg-gradient-to-b from-gold/25 to-gold/10 px-7 py-3 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-gold-bright shadow-[0_0_32px_rgba(212,178,115,0.20)] backdrop-blur-md transition hover:border-gold hover:bg-gold/25 sm:w-auto"
-        >
-          <Icon name="sparkle" size={14} class="text-gold" />
-          Enter the Codex
-          <Icon name="arrow" size={14} class="text-gold transition group-hover:translate-x-1" />
-        </a>
-        <a
-          href="/entities/"
-          class="inline-flex w-full items-center justify-center gap-2 border border-edge bg-panel/60 px-6 py-3 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-muted backdrop-blur-md transition hover:border-gold/40 hover:text-gold sm:w-auto"
-        >
-          Browse 151 Entities
-        </a>
-      </div>
-
-      <button
-        type="button"
-        data-search-open
-        class="group mt-4 flex w-full max-w-xl items-center gap-3 border border-gold/20 bg-panel/60 px-4 py-3 text-left backdrop-blur-md transition hover:border-gold/45 hover:bg-panel/80"
-        aria-label="Search the Codex"
-      >
-        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold/25 bg-gold/[0.06] text-gold">
-          <Icon name="search" size={14} />
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="block text-sm text-parchment/90">Search the Codex</span>
-          <span class="mt-0.5 block truncate font-mono text-[0.5rem] uppercase tracking-[0.12em] text-faint">
-            {articles.length} articles / 151 entities / 322 cards / 10 chapters
-          </span>
-        </span>
-        <kbd class="hidden shrink-0 items-center gap-0.5 rounded border border-edge bg-ink px-2 py-1 font-mono text-[0.6rem] text-faint sm:flex">
-          <span class="text-[0.7rem]">Ctrl</span>K
-        </kbd>
-      </button>
-
-      <!-- Seven doors: six worlds plus the Codex. -->
-      <div class="mt-12 w-full border-t border-white/10 pt-7">
-        <div class="mb-5 flex flex-col items-center gap-1.5">
-          <p class="font-mono text-[0.55rem] uppercase tracking-[0.26em] text-gold-dim">The GlimmerFall network</p>
-          <h2 class="font-display text-xl text-gold-bright sm:text-2xl">Seven doors, one Nexus</h2>
-        </div>
-
-        <div class="grid gap-3 text-left sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-          {nexus.map((game) => (
-            <article
-              class:list={[
-                'group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-panel/85 shadow-[0_10px_26px_rgba(0,0,0,0.5)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_16px_34px_rgba(0,0,0,0.6),0_0_22px_rgba(212,178,115,0.18)]',
-                game.slot,
-              ]}
-            >
-              <a href={game.article} class="relative block aspect-[16/9] overflow-hidden border-b border-white/10 bg-ink">
-                <img
-                  src={game.preview}
-                  alt={`${game.title} preview`}
-                  loading="lazy"
-                  decoding="async"
-                  class="h-full w-full object-cover object-center opacity-85 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-panel/85 via-transparent to-transparent"></div>
-                <span
-                  class="absolute left-2.5 top-2.5 border bg-ink/75 px-1.5 py-0.5 font-mono text-[0.44rem] uppercase tracking-[0.12em] backdrop-blur-sm"
-                  style={`border-color:${game.accent}55;color:${game.accent}`}
-                >
-                  {game.tag}
-                </span>
-                <span class="absolute bottom-2 right-2 rounded-full border border-white/20 bg-ink/80 px-2 py-0.5 font-mono text-[0.42rem] uppercase tracking-[0.1em] text-parchment/85 backdrop-blur-sm">
-                  {game.badge}
-                </span>
-              </a>
-
-              <div class="flex flex-1 flex-col p-3.5">
-                <h3 class="font-display text-[0.95rem] leading-snug text-gold-bright">
-                  <a href={game.article} class="transition hover:text-gold">{game.title}</a>
-                </h3>
-                <p class="mt-1 line-clamp-2 text-[0.7rem] leading-relaxed text-muted">{game.blurb}</p>
-
-                <div class="mt-auto flex items-center justify-between gap-2 pt-3">
-                  <a
-                    href={game.site}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="flex items-center gap-1.5 border border-gold/35 bg-gold/[0.05] px-2 py-1 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-gold transition hover:bg-gold/[0.14]"
-                  >
-                    Play <Icon name="external" size={10} />
-                  </a>
-                  <a
-                    href={game.repo}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="flex items-center gap-1.5 border border-edge px-2 py-1 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/30 hover:text-gold"
-                    title={game.repoNote ?? `${game.title} on GitHub`}
-                  >
-                    GitHub <Icon name="external" size={10} />
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-
-          <!-- Seventh door: this wiki. -->
-          <div
-            class="group relative mt-1 overflow-hidden rounded-xl border border-gold/45 bg-gradient-to-br from-gold/[0.09] via-panel/90 to-panel/95 shadow-[0_14px_36px_rgba(0,0,0,0.55)] backdrop-blur-md sm:col-span-2 lg:col-span-3"
-          >
-            <div class="grid sm:grid-cols-[1.1fr_0.9fr]">
-              <a href="#archive" class="relative block min-h-[13rem] overflow-hidden border-b border-gold/25 sm:border-b-0 sm:border-r">
-                <img
-                  src="/images/codex-plate.jpg"
-                  alt="An obsidian and gold codex tome ringed by the four Covenant emblems"
-                  class="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-panel/90 via-panel/20 to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-panel/70"></div>
-                <span class="absolute left-3 top-3 flex items-center gap-2 border border-gold/45 bg-ink/75 px-2 py-1 backdrop-blur-sm">
-                  <span class="h-1.5 w-1.5 rotate-45 bg-gold"></span>
-                  <span class="font-mono text-[0.46rem] uppercase tracking-[0.16em] text-gold">Plate VII / You are here</span>
-                </span>
-                <div class="absolute inset-x-0 bottom-0 p-4">
-                  <p class="font-mono text-[0.48rem] uppercase tracking-[0.16em] text-gold-dim">The seventh door</p>
-                  <h3 class="mt-1 font-display text-2xl text-gold-bright">The GlimmerFall Codex</h3>
-                </div>
-              </a>
-
-              <div class="flex flex-col justify-between p-4 sm:p-5">
-                <div>
-                  <p class="text-[0.76rem] leading-relaxed text-muted">
-                    The archive itself: {articles.length} canon articles, 151 Entity dossiers, the searchable
-                    Oracle and the network's repositories &mdash; all in one record.
-                  </p>
-                  <dl class="mt-4 grid grid-cols-4 gap-2 border-y border-gold/15 py-3">
-                    {wikiFacts.map((fact) => (
-                      <div>
-                        <dt class="sr-only">{fact.label}</dt>
-                        <dd>
-                          <span class="block font-display text-lg text-gold-bright">{fact.value}</span>
-                          <span class="mt-0.5 block font-mono text-[0.4rem] uppercase leading-tight tracking-[0.08em] text-faint">{fact.label}</span>
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-
-                <div class="mt-4 flex flex-wrap gap-2">
-                  <a
-                    href="/entities/"
-                    class="flex items-center gap-1.5 border border-gold/45 bg-gold/[0.08] px-2.5 py-1.5 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-gold-bright transition hover:bg-gold/[0.16]"
-                  >
-                    <Icon name="layers" size={10} /> Entity archive
-                  </a>
-                  <a
-                    href="/cards/"
-                    class="flex items-center gap-1.5 border border-edge px-2.5 py-1.5 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/30 hover:text-gold"
-                  >
-                    <Icon name="cards" size={10} /> 322-card Oracle
-                  </a>
-                  <a
-                    href="/wiki/universe/primordial-shattering/"
-                    class="flex items-center gap-1.5 border border-edge px-2.5 py-1.5 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/30 hover:text-gold"
-                  >
-                    <Icon name="orbit" size={10} /> Start at the Shattering
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[0.5rem] uppercase tracking-[0.14em] text-faint">
-          <a href="/category/games/" class="transition hover:text-gold">All game articles</a>
-          <span class="h-1 w-1 rotate-45 bg-gold/40"></span>
-          <span>Updated for the First Edition</span>
-          <span class="h-1 w-1 rotate-45 bg-gold/40"></span>
-          <a href="/wiki/games/glimmerfall-crypts/" class="transition hover:text-gold">Crypts codex entry</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Archive ──────────────────────────────────────────────────────── -->
-  <div id="archive" class="relative">
-    <div class="mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-12">
-      {featured && (
-        <section class="border-b border-edge py-12" aria-labelledby="featured-heading">
-          <div class="mb-4 flex items-center gap-3">
-            <span class="eyebrow" id="featured-heading">Featured article</span>
-            <span class="h-px flex-1 bg-gradient-to-r from-gold/25 to-transparent"></span>
-            <span class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">01 / Selected</span>
-          </div>
+          <p class="mb-4 font-mono text-[11px] uppercase tracking-[0.28em] text-[#F2A900]/90 sm:text-xs">
+            One Fractured Nexus · Seven Worlds
+          </p>
 
           <a
-            href={wikiUrl(featured.id)}
-            data-article
-            class="group grid overflow-hidden border border-edge bg-panel transition hover:border-gold/35 lg:grid-cols-[1.15fr_0.85fr]"
+            href="#network"
+            class="group inline-flex items-center gap-3 rounded-xl border border-[#F2A900]/60 bg-gradient-to-b from-[#F2A900]/25 to-[#F2A900]/10 px-8 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FCE39D] shadow-[0_0_32px_rgba(242,169,0,0.22)] backdrop-blur-md transition hover:border-[#F2A900] hover:bg-[#F2A900]/25 sm:text-sm"
           >
-            <div class="relative min-h-[17rem] overflow-hidden">
-              <img
-                src={featured.data.image ?? ARTWORK.nexus.src}
-                alt={featured.data.imageAlt ?? ARTWORK.nexus.alt}
-                loading="lazy"
-                class="h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100"
-              />
-              <div class="absolute inset-0 bg-gradient-to-r from-transparent to-panel/80 lg:to-panel"></div>
-              <div class="absolute inset-0 bg-gradient-to-t from-panel/80 to-transparent"></div>
-              <span class="absolute left-4 top-4 flex items-center gap-2 border border-gold/30 bg-ink/70 px-2 py-1 backdrop-blur-sm">
-                <Icon name="sparkle" size={11} class="text-gold" />
-                <span class="font-mono text-[0.5rem] uppercase tracking-[0.16em] text-gold">Featured</span>
-              </span>
-            </div>
+            <Icon name="sparkle" size={15} class="text-[#F2A900]" />
+            <span>Enter the Nexus</span>
+            <Icon name="arrow" size={15} class="text-[#F2A900] transition group-hover:translate-x-1" />
+          </a>
 
-            <div class="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-              <p class="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-gold-dim">
-                {featured.data.kind} / Universe &amp; Cosmology
-              </p>
-              <h2 class="mt-2 font-display text-2xl leading-tight text-gold-bright sm:text-3xl">
-                {featured.data.title}
-              </h2>
-              <p class="mt-3 max-w-xl text-[0.88rem] leading-relaxed text-muted">
-                {featured.data.description}
-              </p>
-              <div class="mt-5 flex flex-wrap gap-1.5">
-                {featured.data.tags.map((tag) => (
-                  <span class="rounded-sm border border-edge-soft px-1.5 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-faint">
-                    {tag}
-                  </span>
+          <!-- Universe network: three worlds, the Codex, then three more. -->
+          <div id="network" class="mt-5 w-full scroll-mt-6 border-t border-white/10 pt-3.5">
+            <p class="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400 sm:text-[11px]">
+              GlimmerFall Universe Network
+            </p>
+
+            <div class="gfp-chevron-stage">
+              <svg class="gfp-chevron-lines" viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true">
+                <polyline
+                  points="95,150 300,95 505,150"
+                  fill="none"
+                  stroke="rgba(242,169,0,0.30)"
+                  stroke-width="1.5"
+                  stroke-dasharray="4 4"
+                />
+                <polyline
+                  points="95,370 300,425 505,370"
+                  fill="none"
+                  stroke="rgba(242,169,0,0.30)"
+                  stroke-width="1.5"
+                  stroke-dasharray="4 4"
+                />
+              </svg>
+
+              <div class="gfp-chevron-grid">
+                {DOORS.map((door) => (
+                  <div class={door.slot}>
+                    <a
+                      href={door.url}
+                      target={door.url.startsWith('http') ? '_blank' : undefined}
+                      rel={door.url.startsWith('http') ? 'noreferrer' : undefined}
+                      class:list={['gfp-world-card', door.id === 'codex' && 'is-codex']}
+                    >
+                      {door.current && <span class="gfp-codex-glimmer" aria-hidden="true"></span>}
+                      {door.visual === 'foil' ? (
+                        <div class="gfp-art-box">
+                          <div class="gfp-foil-stage">
+                            <img src={door.thumbBg} alt="" aria-hidden="true" class="gfp-foil-backdrop" />
+                            <div class="gfp-holo-card">
+                              <img src={door.thumb} alt="Emberwing Courier foil card" />
+                              <span class="gfp-holo-rainbow"></span>
+                              <span class="gfp-holo-glint"></span>
+                            </div>
+                            <span class="gfp-art-badge" style="border-color:rgba(242,169,0,0.55);color:#FCE39D">
+                              {door.badge}
+                            </span>
+                          </div>
+                        </div>
+                      ) : door.visual === 'manga' ? (
+                        <div class="gfp-art-box">
+                          <div class="gfp-manga-spread">
+                            <div class="gfp-manga-panel">
+                              <img src={door.thumb} alt="GlimmerFall manga panel 1" />
+                            </div>
+                            <div class="gfp-manga-panel">
+                              <img src={door.thumbSecondary} alt="GlimmerFall manga panel 2" />
+                            </div>
+                          </div>
+                          <span class="gfp-art-badge" style="border-color:rgba(192,132,252,0.55);color:#E9D5FF">
+                            {door.badge}
+                          </span>
+                        </div>
+                      ) : (
+                        <div class="gfp-art-box">
+                          <img
+                            src={door.thumb}
+                            alt={door.label}
+                            class={door.hoverThumb ? 'gfp-art-img gfp-art-base' : 'gfp-art-img'}
+                          />
+                          {door.hoverThumb && (
+                            <img src={door.hoverThumb} alt={`${door.label} live gameplay`} class="gfp-art-img gfp-art-hover" />
+                          )}
+                          <div class="gfp-art-vignette"></div>
+                          <span class="gfp-art-badge">{door.badge}</span>
+                        </div>
+                      )}
+
+                      <div class="gfp-card-meta">
+                        <div class="gfp-card-tag-row">
+                          <span class="gfp-card-tag" style={`color:${door.accent}`}>{door.tag}</span>
+                          {door.current ? (
+                            <span class="gfp-here">HERE</span>
+                          ) : (
+                            <Icon name="external" size={10} class="shrink-0 text-slate-400" />
+                          )}
+                        </div>
+                        <div class="gfp-card-title">{door.label}</div>
+                      </div>
+                    </a>
+                  </div>
                 ))}
               </div>
-              <div class="mt-6 flex items-center justify-between border-t border-edge-soft pt-4">
-                <span class="font-mono text-[0.52rem] uppercase tracking-[0.14em] text-faint">Read the full entry</span>
-                <span class="flex items-center gap-2 text-sm text-gold transition group-hover:gap-3">
-                  Begin <Icon name="arrow" size={14} />
-                </span>
-              </div>
             </div>
-          </a>
-        </section>
-      )}
-
-      <section class="border-b border-edge py-12" aria-labelledby="covenants-heading">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p class="eyebrow">Portal index II</p>
-            <h2 id="covenants-heading" class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">The Four Covenants</h2>
-            <p class="mt-2 max-w-xl text-sm text-muted">
-              Four readings of the Crystal Heart. Four plates. One sky that none of them can breathe alone.
-            </p>
           </div>
-          <a href="/category/covenants/" class="group flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-gold-dim transition hover:text-gold">
-            All covenant articles <Icon name="arrow" size={12} />
-          </a>
-        </div>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {COVENANTS.map((covenant, index) => (
-            <PortalCard
-              name={covenant.name}
-              element={covenant.element}
-              citadel={covenant.citadel}
-              order={covenant.order}
-              href={`/wiki/covenants/${covenant.key}/`}
-              image={ARTWORK[covenant.key].src}
-              imageAlt={ARTWORK[covenant.key].alt}
-              icon={FACTION_ART[covenant.key].icon}
-              tone={covenant.tone}
-              index={index}
-            />
-          ))}
+          <p class="mt-4 font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">
+            Six worlds · One archive · The Codex holds the middle
+          </p>
         </div>
-      </section>
-
-      <section class="border-b border-edge py-12" aria-labelledby="faces-heading">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p class="eyebrow">From the 322-card Oracle</p>
-            <h2 id="faces-heading" class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">Entities of the First Edition</h2>
-            <p class="mt-2 max-w-xl text-sm text-muted">
-              The four flagship Entities, drawn from the card archive - each with the emblem of the
-              Covenant that remembers them and a full dossier in the Entity Archive.
-            </p>
-          </div>
-          <a href="/entities/" data-article class="group flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-gold-dim transition hover:text-gold">
-            All 151 Entities <Icon name="arrow" size={12} />
-          </a>
-        </div>
-
-        <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {FEATURED_ENTITIES.map((card) => <CharacterCard card={card} />)}
-        </div>
-      </section>
-
-      <section class="py-12" aria-labelledby="explore-heading">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p class="eyebrow">The complete archive</p>
-            <h2 id="explore-heading" class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">Explore the Codex</h2>
-          </div>
-          <button type="button" data-random-article class="group flex items-center gap-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-gold-dim transition hover:text-gold">
-            <Icon name="shuffle" size={12} /> Surprise me
-          </button>
-        </div>
-
-        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {CATEGORIES.map((category) => (
-            <a
-              href={category.href}
-              data-article
-              class="group relative flex flex-col justify-between overflow-hidden border border-edge bg-panel/60 p-5 transition hover:-translate-y-0.5 hover:border-gold/30 hover:bg-panel"
-            >
-              <span
-                class="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-0 blur-2xl transition duration-500 group-hover:opacity-25"
-                style={`background:${category.tone}`}
-                aria-hidden="true"
-              ></span>
-              <div class="relative flex items-start justify-between">
-                <span
-                  class="grid h-9 w-9 place-items-center border"
-                  style={`border-color:${category.tone}33;color:${category.tone};background:${category.tone}0d`}
-                >
-                  <Icon
-                    name={
-                      category.key === 'universe'
-                        ? 'orbit'
-                        : category.key === 'covenants'
-                          ? 'diamonds'
-                          : category.key === 'games'
-                            ? 'cards'
-                            : category.key === 'classes'
-                              ? 'sword'
-                              : category.key === 'world'
-                                ? 'globe'
-                                : category.key === 'manga'
-                                  ? 'book'
-                                  : category.key === 'cards'
-                                    ? 'layers'
-                                    : 'note'
-                    }
-                    size={16}
-                  />
-                </span>
-                <span class="font-mono text-[0.5rem] uppercase tracking-[0.14em] text-faint">{category.index}</span>
-              </div>
-              <div class="relative mt-5">
-                <h3 class="font-display text-[1.02rem] leading-snug text-parchment group-hover:text-gold-bright">{category.label}</h3>
-                <p class="mt-1.5 line-clamp-2 text-[0.74rem] leading-relaxed text-muted">{category.blurb}</p>
-              </div>
-              <div class="relative mt-4 flex items-center justify-between border-t border-edge-soft pt-2.5">
-                <span class="font-mono text-[0.52rem] uppercase tracking-[0.1em] text-faint">{countLabel(category.key)}</span>
-                <Icon name="arrow" size={12} class="text-faint transition group-hover:translate-x-0.5 group-hover:text-gold" />
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
+      </div>
     </div>
 
-    <div class="mx-auto w-full max-w-[1600px] px-4 pb-14 sm:px-8 lg:px-12">
-      <section class="relative overflow-hidden border border-gold/25 bg-panel/50 p-7 sm:p-10">
-        <div class="absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
-        <div class="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-gold/10 blur-3xl" aria-hidden="true"></div>
-        <div class="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div>
-            <p class="eyebrow">Begin at the beginning</p>
-            <h2 class="mt-2 font-display text-2xl text-gold-bright sm:text-3xl">The sky broke nine years ago.</h2>
-            <p class="mt-2 max-w-lg text-sm text-muted">
-              Start with the Primordial Shattering and follow the fragments outward - into the Covenants,
-              the games, and the ten chapters that end where the recording begins.
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <a href="/wiki/universe/primordial-shattering/" class="flex items-center gap-2 border border-gold/50 bg-gold/[0.08] px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.14em] text-gold-bright transition hover:bg-gold/[0.14]">
-              The Shattering <Icon name="arrow" size={12} />
-            </a>
-            <button type="button" data-random-article class="flex items-center gap-2 border border-edge px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.14em] text-muted transition hover:border-gold/35 hover:text-gold">
-              <Icon name="shuffle" size={12} /> Random
-            </button>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-</BaseLayout>
+    <style>
+      @keyframes gfpHoloRainbow {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      @keyframes gfpHoloGlint {
+        0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+        20% { opacity: 0.9; }
+        55% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+        100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+      }
+      @keyframes gfpCodexOutshine {
+        0% { background-position: -60% 0; opacity: 0; }
+        8% { opacity: 1; }
+        52% { background-position: 160% 0; opacity: 0.92; }
+        60%, 100% { background-position: 160% 0; opacity: 0; }
+      }
+      @keyframes gfpCodexGlow {
+        0%, 100% { filter: drop-shadow(0 0 5px rgba(242, 169, 0, 0.22)); }
+        50% { filter: drop-shadow(0 0 15px rgba(255, 208, 94, 0.60)); }
+      }
+
+      .gfp-chevron-stage {
+        position: relative;
+        width: 100%;
+        max-width: 740px;
+        margin: 0 auto;
+        padding: 14px 2px 16px;
+      }
+      .gfp-chevron-lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .gfp-chevron-grid {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 12px;
+        row-gap: 34px;
+        align-items: stretch;
+      }
+      .gfp-slot-up-peak { transform: translateY(-12px); }
+      .gfp-slot-up-wing { transform: translateY(10px); }
+      .gfp-slot-down-wing { transform: translateY(-10px); }
+      .gfp-slot-down-valley { transform: translateY(12px); }
+      .gfp-r1c1 { grid-area: 1 / 1; }
+      .gfp-r1c2 { grid-area: 1 / 2; }
+      .gfp-r1c3 { grid-area: 1 / 3; }
+      .gfp-r2c2 { grid-area: 2 / 2; }
+      .gfp-r3c1 { grid-area: 3 / 1; }
+      .gfp-r3c2 { grid-area: 3 / 2; }
+      .gfp-r3c3 { grid-area: 3 / 3; }
+
+      .gfp-world-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        background: rgba(11, 14, 23, 0.88);
+        overflow: hidden;
+        text-decoration: none;
+        color: #f8fafc;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .gfp-world-card:hover {
+        transform: translateY(-3px) scale(1.02);
+        border-color: rgba(242, 169, 0, 0.72);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.72), 0 0 22px rgba(242, 169, 0, 0.24);
+      }
+      .gfp-world-card.is-codex {
+        border-color: rgba(244, 227, 184, 0.5);
+        background: linear-gradient(180deg, rgba(212, 178, 115, 0.16), rgba(11, 14, 23, 0.94));
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 24px rgba(212, 178, 115, 0.22);
+        animation: gfpCodexGlow 4.2s ease-in-out infinite;
+      }
+      /* The Codex is the page you are on: a gold glimmer sweeps it, and its
+         halo breathes so it reads as the lit tile among the six worlds. */
+      .gfp-codex-glimmer {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background: linear-gradient(
+          105deg,
+          transparent 30%,
+          rgba(255, 224, 130, 0.12) 42%,
+          rgba(255, 243, 190, 0.78) 50%,
+          rgba(255, 224, 130, 0.12) 58%,
+          transparent 70%
+        );
+        background-size: 260% 100%;
+        background-position: -60% 0;
+        mix-blend-mode: screen;
+        animation: gfpCodexOutshine 4.2s ease-in-out infinite;
+      }
+      .gfp-world-card.is-codex:hover {
+        border-color: rgba(244, 227, 184, 0.9);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.72), 0 0 28px rgba(212, 178, 115, 0.32);
+      }
+
+      .gfp-art-box {
+        position: relative;
+        width: 100%;
+        height: 88px;
+        overflow: hidden;
+        background: #070910;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .gfp-art-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 22%;
+        display: block;
+        transition: opacity 0.32s ease, transform 0.35s ease;
+      }
+      .gfp-art-hover {
+        position: absolute;
+        inset: 0;
+        object-position: center center;
+        opacity: 0;
+        z-index: 1;
+      }
+      .gfp-world-card:hover .gfp-art-img,
+      .gfp-world-card:focus-visible .gfp-art-img { transform: scale(1.04); }
+      .gfp-world-card:hover .gfp-art-base,
+      .gfp-world-card:focus-visible .gfp-art-base { opacity: 0; }
+      .gfp-world-card:hover .gfp-art-hover,
+      .gfp-world-card:focus-visible .gfp-art-hover { opacity: 1; transform: scale(1.03); }
+      .gfp-art-vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(to top, rgba(8, 10, 18, 0.78) 0%, rgba(8, 10, 18, 0.08) 55%, rgba(8, 10, 18, 0.22) 100%);
+      }
+      .gfp-art-badge {
+        position: absolute;
+        right: 6px;
+        bottom: 5px;
+        z-index: 4;
+        padding: 1.5px 6px;
+        border-radius: 999px;
+        background: rgba(7, 8, 13, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-family: var(--font-mono);
+        font-size: 8.5px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #f8fafc;
+        white-space: nowrap;
+      }
+
+      .gfp-foil-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 45%, rgba(242, 169, 0, 0.34), rgba(8, 10, 18, 0.96) 74%);
+      }
+      .gfp-foil-backdrop {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 28%;
+        filter: blur(5px) saturate(1.3) brightness(0.48);
+        transform: scale(1.15);
+      }
+      .gfp-holo-card {
+        position: relative;
+        z-index: 2;
+        height: 80px;
+        width: 57px;
+        border-radius: 5px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 226, 138, 0.92);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8), 0 0 16px rgba(242, 169, 0, 0.5);
+        flex-shrink: 0;
+      }
+      .gfp-holo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .gfp-holo-rainbow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          125deg,
+          rgba(255, 70, 150, 0) 10%,
+          rgba(255, 90, 170, 0.52) 26%,
+          rgba(255, 222, 89, 0.56) 42%,
+          rgba(72, 245, 198, 0.52) 58%,
+          rgba(96, 165, 255, 0.54) 74%,
+          rgba(196, 115, 255, 0.46) 86%,
+          rgba(255, 70, 150, 0) 96%
+        );
+        background-size: 240% 240%;
+        mix-blend-mode: color-dodge;
+        opacity: 0.82;
+        animation: gfpHoloRainbow 3.6s ease-in-out infinite;
+      }
+      .gfp-holo-glint {
+        position: absolute;
+        top: -15%;
+        bottom: -15%;
+        width: 52%;
+        pointer-events: none;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 250, 220, 0.72) 50%, rgba(255, 255, 255, 0) 100%);
+        mix-blend-mode: overlay;
+        animation: gfpHoloGlint 3.6s ease-in-out infinite;
+      }
+
+      .gfp-manga-spread {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        padding: 4px;
+        background: #090b12;
+      }
+      .gfp-manga-panel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 3px;
+        border: 1.5px solid rgba(248, 250, 252, 0.88);
+        background: #111827;
+      }
+      .gfp-manga-panel img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 16%;
+        display: block;
+        filter: contrast(1.06);
+      }
+
+      .gfp-card-meta {
+        padding: 7px 9px 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        gap: 2px;
+      }
+      .gfp-card-tag-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .gfp-card-tag {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 500;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .gfp-here {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #fce39d;
+        flex-shrink: 0;
+      }
+      .gfp-card-title {
+        font-family: var(--font-display);
+        font-size: 12px;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .gfp-world-card.is-codex { animation: none; }
+        .gfp-codex-glimmer { animation: none; opacity: 0; }
+      }
+
+      @media (max-width: 639px) {
+        .gfp-chevron-stage { padding: 10px 0 12px; }
+        .gfp-chevron-grid { column-gap: 7px; row-gap: 22px; }
+        .gfp-slot-up-peak { transform: translateY(-7px); }
+        .gfp-slot-up-wing { transform: translateY(5px); }
+        .gfp-slot-down-wing { transform: translateY(-5px); }
+        .gfp-slot-down-valley { transform: translateY(7px); }
+        .gfp-art-box { height: 64px; }
+        .gfp-holo-card { height: 58px; width: 41px; border-radius: 4px; }
+        .gfp-art-badge { display: none; }
+        .gfp-card-meta { padding: 5px 6px 6px; }
+        .gfp-card-tag { font-size: 8px; letter-spacing: 0.04em; }
+        .gfp-card-title { font-size: 10px; }
+        .gfp-here { font-size: 8px; }
+      }
+    </style>
+  </body>
+</html>

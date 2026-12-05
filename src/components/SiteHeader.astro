@@ -11,7 +11,7 @@ const { articleCount, showNavToggle = true } = Astro.props;
 const path = Astro.url.pathname;
 
 const links = [
-  { label: 'Codex', href: '/' },
+  { label: 'Codex', href: '/codex/' },
   { label: 'Covenants', href: '/category/covenants/' },
   { label: 'Games', href: '/category/games/' },
   { label: 'Entities', href: '/entities/' },
@@ -39,7 +39,7 @@ const isActive = (href: string) =>
       </button>
     )}
 
-    <a href="/" class="group flex shrink-0 items-center gap-3" aria-label="The GlimmerFall Codex - home">
+    <a href="/codex/" class="group flex shrink-0 items-center gap-3" aria-label="The GlimmerFall Codex - home">
       <span class="relative grid h-9 w-9 place-items-center">
         <img
           src={BRAND.logo}
