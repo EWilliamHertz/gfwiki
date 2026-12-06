@@ -14,11 +14,9 @@ stats:
   - label: "Core loop"
     value: "Node tending and offline memory yield"
   - label: "Site"
-    value: "idle.glimmerfall.online"
-  - label: "Repository"
-    value: "github.com/EWilliamHertz/glimmerfall-idle"
-  - label: "Stack"
-    value: "TypeScript"
+    value: "www.idle.glimmerfall.online"
+  - label: "Platform stack"
+    value: "TypeScript / Browser"
 tags:
   - idle
   - companion
@@ -35,7 +33,7 @@ related:
 sortOrder: 22
 ---
 
-**GlimmerFall Idle** is the idle companion game of the franchise, hosted at *idle.glimmerfall.online* and public on GitHub as **glimmerfall-idle**, a TypeScript project. It is set in the same canon as [[GlimmerFall Online]] and the [[GlimmerFall TCG]], but its design is intentionally low-attention: the player builds **squads** of Entities, assigns them to a **Glimmer Node**, and returns to a ledger of memories recovered while away.
+**GlimmerFall Idle** is the idle companion game of the franchise, hosted at *www.idle.glimmerfall.online* as part of the seven-world GlimmerFall Universe Network. It is set in the same canon as [[GlimmerFall Online]] and the [[GlimmerFall TCG]], but its design is intentionally low-attention: the player builds **squads** of Entities, assigns them to a **Glimmer Node**, and returns to a ledger of memories recovered while away.
 
 ## The loop
 
@@ -55,6 +53,6 @@ Its soundtrack draws on the [[Master Realm OST]], with at least one original arr
 
 ## Archive status
 
-Confirmed: the browser/mobile-web platform, the level-99 squad framing, the Entity roster, the Node-tending premise and the public repository.
+Confirmed: the browser/mobile-web platform, the level-99 squad framing, the Entity roster, and the Node-tending premise.
 
 Unconfirmed: prestige systems, the full Node list, monetisation and whether the planned [[GlimmerFall Online]] AetherSwap integration has shipped.

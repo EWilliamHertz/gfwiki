@@ -68,12 +68,12 @@ const DOORS: Door[] = [
     slot: 'gfp-slot-up-wing gfp-r1c3',
   },
   {
-    id: 'codex',
-    label: 'GlimmerFall Codex',
-    tag: 'THE WIKI',
-    badge: 'PLATE VII',
+    id: 'wiki',
+    label: 'GlimmerFall Wiki',
+    tag: 'WIKI & CODEX',
+    badge: 'CODEX · LORE',
     accent: '#F4E3B8',
-    url: '/codex',
+    url: '/codex/',
     visual: 'codex',
     thumb: '/images/codex-plate.jpg',
     slot: 'gfp-slot-center gfp-r2c2',
@@ -141,7 +141,7 @@ const DOORS: Door[] = [
 
   <body class="bg-[#07080D]">
     <div class="relative min-h-[100dvh] w-full select-none overflow-x-hidden bg-[#07080D] text-slate-100">
-      <!-- Backdrop: the same hero plate the Crypts landing uses. -->
+      <!-- Backdrop: shared GlimmerFall Universe Portal horizon plate. -->
       <div
         class="pointer-events-none fixed inset-0 scale-105 bg-cover bg-center opacity-30"
         style={`background-image:url(${BRAND.heroBackdrop})`}
@@ -150,8 +150,8 @@ const DOORS: Door[] = [
       <div class="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#07080D]/80 via-[#07080D]/60 to-[#07080D]" aria-hidden="true"></div>
       <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(242,169,0,0.10)_0%,transparent_60%)]" aria-hidden="true"></div>
 
-      <div class="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-3 py-8 sm:px-6 sm:py-10">
-        <div class="flex w-full max-w-3xl flex-col items-center text-center">
+      <div class="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-3 py-6 sm:px-6 sm:py-8">
+        <div id="gfp-screen-1" class="flex w-full max-w-3xl flex-col items-center text-center">
           <!-- Covenant emblems -->
           <div class="mb-2.5 flex items-center gap-4">
             {COVENANTS.map((covenant) => (
@@ -181,16 +181,17 @@ const DOORS: Door[] = [
             One Fractured Nexus · Seven Worlds
           </p>
 
-          <a
-            href="#network"
-            class="group inline-flex items-center gap-3 rounded-xl border border-[#F2A900]/60 bg-gradient-to-b from-[#F2A900]/25 to-[#F2A900]/10 px-8 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FCE39D] shadow-[0_0_32px_rgba(242,169,0,0.22)] backdrop-blur-md transition hover:border-[#F2A900] hover:bg-[#F2A900]/25 sm:text-sm"
+          <button
+            type="button"
+            id="gfp-enter-nexus-btn"
+            class="group inline-flex cursor-pointer items-center gap-3 rounded-xl border border-[#F2A900]/60 bg-gradient-to-b from-[#F2A900]/25 to-[#F2A900]/10 px-8 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FCE39D] shadow-[0_0_32px_rgba(242,169,0,0.22)] backdrop-blur-md transition hover:border-[#F2A900] hover:bg-[#F2A900]/25 sm:text-sm"
           >
             <Icon name="sparkle" size={15} class="text-[#F2A900]" />
             <span>Enter the Nexus</span>
             <Icon name="arrow" size={15} class="text-[#F2A900] transition group-hover:translate-x-1" />
-          </a>
+          </button>
 
-          <!-- Universe network: three worlds, the Codex, then three more. -->
+          <!-- Universe network: three worlds above, Wiki & Codex centered, three worlds below. -->
           <div id="network" class="mt-5 w-full scroll-mt-6 border-t border-white/10 pt-3.5">
             <p class="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400 sm:text-[11px]">
               GlimmerFall Universe Network
@@ -199,16 +200,16 @@ const DOORS: Door[] = [
             <div class="gfp-chevron-stage">
               <svg class="gfp-chevron-lines" viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true">
                 <polyline
-                  points="95,150 300,95 505,150"
+                  points="95,135 300,80 505,135"
                   fill="none"
-                  stroke="rgba(242,169,0,0.30)"
+                  stroke="rgba(242,169,0,0.34)"
                   stroke-width="1.5"
                   stroke-dasharray="4 4"
                 />
                 <polyline
-                  points="95,370 300,425 505,370"
+                  points="95,385 300,440 505,385"
                   fill="none"
-                  stroke="rgba(242,169,0,0.30)"
+                  stroke="rgba(242,169,0,0.34)"
                   stroke-width="1.5"
                   stroke-dasharray="4 4"
                 />
@@ -219,9 +220,9 @@ const DOORS: Door[] = [
                   <div class={door.slot}>
                     <a
                       href={door.url}
-                      target={door.url.startsWith('http') ? '_blank' : undefined}
-                      rel={door.url.startsWith('http') ? 'noreferrer' : undefined}
-                      class:list={['gfp-world-card', door.id === 'codex' && 'is-codex']}
+                      data-world-id={door.id}
+                      data-world-base={door.url}
+                      class:list={['gfp-world-card', door.id === 'wiki' && 'is-codex is-active']}
                     >
                       {door.current && <span class="gfp-codex-glimmer" aria-hidden="true"></span>}
                       {door.visual === 'foil' ? (
@@ -286,11 +287,203 @@ const DOORS: Door[] = [
           </div>
 
           <p class="mt-4 font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">
-            Six worlds · One archive · The Codex holds the middle
+            Seven worlds · One Fractured Nexus · The Wiki holds the center
           </p>
+        </div>
+
+        <div
+          id="gfp-screen-2"
+          hidden
+          class="w-full max-w-xl rounded-2xl border border-[#F2A900]/30 bg-[#0D1019]/90 p-6 shadow-[0_0_50px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:p-8"
+        >
+          <div class="mb-6 flex items-start justify-between gap-4">
+            <div>
+              <span class="inline-block rounded-md border border-[#F2A900]/40 bg-[#F2A900]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-[#F2A900]">
+                WIKI &amp; CODEX
+              </span>
+              <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-white">GlimmerFall Wiki</h2>
+              <p class="mt-1 text-sm leading-relaxed text-slate-400">
+                Official universe encyclopedia &amp; Codex: Covenants, 151 Entity dossiers, 322-card Oracle, Manga archive, and Master Realm OST.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="gfp-back-btn"
+              class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300 hover:border-white/25 hover:text-white"
+            >
+              <span>← Back</span>
+            </button>
+          </div>
+
+          <div class="mb-6">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F2A900]">
+              Choose Control Setup
+            </p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                data-gfp-control="equipment"
+                class="flex cursor-pointer flex-col items-start rounded-xl border border-[#F2A900] bg-[#F2A900]/12 p-4 text-left shadow-[0_0_20px_rgba(242,169,0,0.18)] transition"
+              >
+                <div class="mb-2 flex items-center gap-2 font-semibold text-white">
+                  <span>Equipment</span>
+                </div>
+                <span class="mb-1 text-[11px] uppercase tracking-wider text-slate-400">Mouse &amp; Keyboard</span>
+                <p class="text-xs leading-relaxed text-slate-300">
+                  Desktop multi-column Codex layout, instant Ctrl+K search palette, and full Oracle filter tables.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                data-gfp-control="touch"
+                class="flex cursor-pointer flex-col items-start rounded-xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:border-white/25"
+              >
+                <div class="mb-2 flex items-center gap-2 font-semibold text-white">
+                  <span>Touchscreen</span>
+                </div>
+                <span class="mb-1 text-[11px] uppercase tracking-wider text-slate-400">Touch Controls</span>
+                <p class="text-xs leading-relaxed text-slate-300">
+                  Slide-out mobile Codex navigation, tap-to-search palette, and responsive lore dossiers.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <a
+            href="/codex/"
+            id="gfp-launch-wiki-btn"
+            class="block w-full rounded-xl bg-gradient-to-r from-[#F2A900] to-[#D97706] py-3.5 text-center text-sm font-bold uppercase tracking-[0.16em] text-[#07080D] shadow-[0_0_25px_rgba(242,169,0,0.3)] transition hover:brightness-110"
+          >
+            Launch GlimmerFall Wiki
+          </a>
         </div>
       </div>
     </div>
+
+    <script is:inline>
+      (function () {
+        var COOKIE_NAME = 'gf_controls';
+        function detectHardwareMode() {
+          var coarse =
+            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+            'ontouchstart' in window ||
+            (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+          return coarse ? 'touch' : 'equipment';
+        }
+        function writeMode(mode) {
+          var clean = mode === 'touch' ? 'touch' : 'equipment';
+          try {
+            localStorage.setItem('glimmerfall_control_mode', clean);
+            localStorage.setItem('glimmerfall_touch_controls', clean === 'touch' ? '1' : '0');
+          } catch (_) {}
+          try {
+            var host = window.location.hostname || '';
+            var domainAttr = host.endsWith('glimmerfall.online') ? '; domain=.glimmerfall.online' : '';
+            var secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = COOKIE_NAME + '=' + clean + domainAttr + '; path=/; max-age=31536000; SameSite=Lax' + secureAttr;
+            document.body.dataset.controlMode = clean;
+          } catch (_) {}
+          return clean;
+        }
+        function readMode() {
+          try {
+            var p = new URLSearchParams(window.location.search);
+            var q = p.get('controls');
+            if (q === 'touch' || q === 'equipment') return writeMode(q);
+          } catch (_) {}
+          try {
+            var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE_NAME + '=([^;]*)'));
+            var v = m ? decodeURIComponent(m[1]) : null;
+            if (v === 'touch' || v === 'equipment') return v;
+          } catch (_) {}
+          try {
+            var s = localStorage.getItem('glimmerfall_control_mode');
+            if (s === 'touch' || s === 'equipment') return s;
+          } catch (_) {}
+          return detectHardwareMode();
+        }
+
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('autostart') === '1' || params.get('codex') === '1') {
+            readMode();
+            window.location.replace('/codex/');
+            return;
+          }
+        } catch (_) {}
+
+        var activeMode = writeMode(readMode());
+        var screen1 = document.getElementById('gfp-screen-1');
+        var screen2 = document.getElementById('gfp-screen-2');
+        var enterBtn = document.getElementById('gfp-enter-nexus-btn');
+        var backBtn = document.getElementById('gfp-back-btn');
+        var launchBtn = document.getElementById('gfp-launch-wiki-btn');
+
+        function syncWorldLinks() {
+          document.querySelectorAll('[data-world-base]').forEach(function (el) {
+            var base = el.getAttribute('data-world-base') || '';
+            if (base.indexOf('http') === 0) {
+              try {
+                var u = new URL(base);
+                u.searchParams.set('controls', activeMode);
+                el.setAttribute('href', u.toString());
+              } catch (_) {}
+            }
+          });
+        }
+
+        function syncControlButtons() {
+          document.querySelectorAll('[data-gfp-control]').forEach(function (btn) {
+            var m = btn.getAttribute('data-gfp-control');
+            if (m === 'equipment') {
+              btn.className = activeMode === 'equipment'
+                ? 'flex cursor-pointer flex-col items-start rounded-xl border border-[#F2A900] bg-[#F2A900]/12 p-4 text-left shadow-[0_0_20px_rgba(242,169,0,0.18)] transition'
+                : 'flex cursor-pointer flex-col items-start rounded-xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:border-white/25';
+            } else {
+              btn.className = activeMode === 'touch'
+                ? 'flex cursor-pointer flex-col items-start rounded-xl border border-[#06B6D4] bg-[#06B6D4]/12 p-4 text-left shadow-[0_0_20px_rgba(6,182,212,0.18)] transition'
+                : 'flex cursor-pointer flex-col items-start rounded-xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:border-white/25';
+            }
+          });
+        }
+
+        function showScreen(target) {
+          if (!screen1 || !screen2) return;
+          if (target === 'screen2') {
+            screen1.hidden = true;
+            screen2.hidden = false;
+          } else {
+            screen2.hidden = true;
+            screen1.hidden = false;
+          }
+        }
+
+        enterBtn && enterBtn.addEventListener('click', function () { showScreen('screen2'); });
+        backBtn && backBtn.addEventListener('click', function () { showScreen('screen1'); });
+
+        var wikiCard = document.querySelector('[data-world-id="wiki"]');
+        wikiCard && wikiCard.addEventListener('click', function (e) {
+          e.preventDefault();
+          showScreen('screen2');
+        });
+
+        document.querySelectorAll('[data-gfp-control]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeMode = writeMode(btn.getAttribute('data-gfp-control'));
+            syncControlButtons();
+            syncWorldLinks();
+          });
+        });
+
+        launchBtn && launchBtn.addEventListener('click', function () {
+          writeMode(activeMode);
+        });
+
+        syncControlButtons();
+        syncWorldLinks();
+      })();
+    </script>
 
     <style>
       @keyframes gfpHoloRainbow {
@@ -335,11 +528,12 @@ const DOORS: Door[] = [
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         column-gap: 12px;
-        row-gap: 34px;
+        row-gap: 12px;
         align-items: stretch;
       }
       .gfp-slot-up-peak { transform: translateY(-12px); }
       .gfp-slot-up-wing { transform: translateY(10px); }
+      .gfp-slot-center { margin: -8px 0; }
       .gfp-slot-down-wing { transform: translateY(-10px); }
       .gfp-slot-down-valley { transform: translateY(12px); }
       .gfp-r1c1 { grid-area: 1 / 1; }
@@ -378,8 +572,8 @@ const DOORS: Door[] = [
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 24px rgba(212, 178, 115, 0.22);
         animation: gfpCodexGlow 4.2s ease-in-out infinite;
       }
-      /* The Codex is the page you are on: a gold glimmer sweeps it, and its
-         halo breathes so it reads as the lit tile among the six worlds. */
+      /* The Wiki/Codex is the page you are on: a gold glimmer sweeps it, and its
+         halo breathes so it reads as the lit center keystone of the seven worlds. */
       .gfp-codex-glimmer {
         position: absolute;
         inset: 0;
@@ -599,9 +793,10 @@ const DOORS: Door[] = [
 
       @media (max-width: 639px) {
         .gfp-chevron-stage { padding: 10px 0 12px; }
-        .gfp-chevron-grid { column-gap: 7px; row-gap: 22px; }
+        .gfp-chevron-grid { column-gap: 7px; row-gap: 8px; }
         .gfp-slot-up-peak { transform: translateY(-7px); }
         .gfp-slot-up-wing { transform: translateY(5px); }
+        .gfp-slot-center { margin: -4px 0; }
         .gfp-slot-down-wing { transform: translateY(-5px); }
         .gfp-slot-down-valley { transform: translateY(7px); }
         .gfp-art-box { height: 64px; }

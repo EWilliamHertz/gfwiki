@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import remarkWikiLinks from './src/lib/remark-wiki-links.mjs';
 
 export default defineConfig({
-  site: 'https://codex.glimmerfall.online',
+  site: 'https://wiki.glimmerfall.online',
   vite: {
     plugins: [tailwindcss()],
   },

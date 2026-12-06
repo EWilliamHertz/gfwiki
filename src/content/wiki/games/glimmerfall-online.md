@@ -18,9 +18,7 @@ stats:
   - label: "Access"
     value: "Wanderer's Trial Pass / Founder's Edition EUR 6.99"
   - label: "Site"
-    value: "glimmerfall.online"
-  - label: "Repository"
-    value: "github.com/EWilliamHertz/glimmerfallonline"
+    value: "www.glimmerfall.online"
 tags:
   - mmorpg
   - disciplines

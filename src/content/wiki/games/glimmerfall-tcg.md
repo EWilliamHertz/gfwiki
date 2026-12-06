@@ -16,9 +16,7 @@ stats:
   - label: "Booster boxes"
     value: "500 physical (first print)"
   - label: "Site"
-    value: "glimmerfalltcg.com"
-  - label: "Repository"
-    value: "github.com/EWilliamHertz/GlimmerFall"
+    value: "www.glimmerfalltcg.com"
 tags:
   - tcg
   - first edition
@@ -52,7 +50,7 @@ The four types map onto the four Covenants' readings: Entities endure (Solar Lig
 
 ### Rarities
 
-First Edition uses four rarities: **Common (97), Uncommon (85), Rare (89) and Epic (51)**. All 322 cards are published in the Codex [[/cards|Oracle Database]], rendered from the studio's framed-card archive and filterable by Covenant, type and rarity. The same dataset is available against the published JSON schema.
+First Edition uses four core rarities: **Common (97), Uncommon (85), Rare (89) and Epic (51)**, plus **8 bespoke 24K Gold Hyper Rare Chase variants (`AWK-H01`–`AWK-H08`, 1:72 booster packs, two per Covenant)**. All 322 cards are published in the Codex [[/cards|Oracle Database]], rendered from the studio's framed-card archive and filterable by Covenant, type and rarity. The same dataset is available against the published JSON schema.
 
 ## The flagship four
 

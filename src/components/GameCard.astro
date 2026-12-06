@@ -49,17 +49,11 @@ const { game, compact = false } = Astro.props;
         Play <Icon name="external" size={10} />
       </a>
       <a
-        href={game.repo}
-        target="_blank"
-        rel="noreferrer"
+        href={game.article}
         class="flex items-center gap-1.5 border border-edge px-2 py-1 font-mono text-[0.48rem] uppercase tracking-[0.08em] text-muted transition hover:border-gold/30 hover:text-gold"
-        title={game.repoNote ?? `${game.title} on GitHub`}
       >
-        GitHub <Icon name="external" size={10} />
+        Read Dossier <Icon name="arrow" size={10} />
       </a>
-      {game.repoNote && (
-        <span class="self-center font-mono text-[0.42rem] uppercase tracking-[0.06em] text-faint">{game.repoNote}</span>
-      )}
     </div>
   </div>
 </article>

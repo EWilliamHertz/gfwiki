@@ -14,11 +14,9 @@ stats:
   - label: "Combat"
     value: "CTB (charge turn battle)"
   - label: "Site"
-    value: "jrpg.glimmerfall.online"
-  - label: "Repository"
-    value: "github.com/EWilliamHertz/GlimmerFallRPG"
-  - label: "Stack"
-    value: "TypeScript / Next.js"
+    value: "www.jrpg.glimmerfall.online"
+  - label: "Format"
+    value: "Browser Web JRPG"
 tags:
   - jrpg
   - ctb
@@ -38,7 +36,7 @@ sortOrder: 24
 
 **GlimmerFall Chronicles** (full title *GlimmerFall: Chronicles of the Fractured Nexus*) is the network's turn-based JRPG, played in the browser at *jrpg.glimmerfall.online*. It is built in the Final Fantasy tradition: a party of four, a charge-turn-battle (CTB) queue, ten chapters, and a story that retells the same arc as the [[manga|Fractured Nexus manga]] from the party's side of the Caldera.
 
-The game is public on GitHub as **GlimmerFallRPG**, a TypeScript and Next.js project. Its repository carries the four Covenant emblems used across the network - the same Solari, Umbri, Terra and Aether files that the Codex uses.
+The game uses the four Covenant emblems shared across the seven-world network - the same Solari, Umbri, Terra and Aether seals displayed in the Codex.
 
 ## Combat
 
@@ -58,9 +56,9 @@ The campaign runs ten chapters, mirroring the manga's three arcs: **Embers** (Ch
 
 Progression is class-based rather than card-based: the party's classes are the eight canonical classes of [[Eight Classes]], and Entities are recruited as guest units rather than collected. There is no deck building, no gacha and no card pack economy. The TCG and the JRPG share a bestiary, not a monetisation model.
 
-## Development
+## World & Continuity
 
-The repository is public and active: `EWilliamHertz/GlimmerFallRPG` on GitHub, with separate `client`, `server`, `shared`, `data`, `canon`, `locales` and `scripts` packages. The presence of a `canon` directory is notable - the game reads the same universe reference the Codex is built from, which is why its factions, plates and chapter structure line up with the other five worlds.
+Chronicles shares the canonical universe reference the Codex is built from, so its factions, plates, and chapter structure align directly with the rest of the seven-world network.
 
 The game is browser-first and keyboard-friendly, in keeping with the network's no-download policy.
 
@@ -73,6 +71,6 @@ The game is browser-first and keyboard-friendly, in keeping with the network's n
 
 ## Archive status
 
-Confirmed: the title, the CTB system, the ten-chapter structure, the Final-Fantasy-style framing, the browser platform and the public repository.
+Confirmed: the title, the CTB system, the ten-chapter structure, the Final-Fantasy-style framing, and the browser platform.
 
 Unconfirmed: the exact chapter titles used in-game, the full guest-Entity roster and post-launch content plans.

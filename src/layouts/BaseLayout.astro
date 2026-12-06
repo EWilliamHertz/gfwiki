@@ -20,7 +20,7 @@ const { title, description = SITE.description, image, fullBleed = false } = Astr
 const groups = await getNavGroups();
 const articles = await getSortedArticles();
 const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} - ${SITE.tagline}`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://codex.glimmerfall.online').href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://wiki.glimmerfall.online').href;
 const socialImage = image ?? 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/art/hero-nexus.jpg';
 ---
 

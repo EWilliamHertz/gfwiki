@@ -6,8 +6,6 @@ export interface GameEntry {
   platform: string;
   status: string;
   site: string;
-  repo: string;
-  repoNote?: string;
   stack: string;
   article: string;
   blurb: string;
@@ -18,8 +16,8 @@ const BLOB = 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfal
 const NETWORK = 'https://crypts.glimmerfall.online/previews';
 
 /**
- * The six worlds of the GlimmerFall network. Repositories are the public
- * GitHub projects behind each game; Crypts' repository is not publicly listed.
+ * The six playable and readable worlds of the seven-world GlimmerFall Universe Network,
+ * alongside the Codex itself at wiki.glimmerfall.online.
  */
 export const GAMES: GameEntry[] = [
   {
@@ -30,7 +28,6 @@ export const GAMES: GameEntry[] = [
     platform: 'Browser · desktop and mobile web',
     status: 'Open beta / launch',
     site: 'https://www.glimmerfall.online',
-    repo: 'https://github.com/EWilliamHertz/glimmerfallonline',
     stack: 'TypeScript',
     article: '/wiki/games/glimmerfall-online/',
     blurb:
@@ -45,7 +42,6 @@ export const GAMES: GameEntry[] = [
     platform: 'Tabletop · digital Arena',
     status: 'First Edition: The Awakening',
     site: 'https://www.glimmerfalltcg.com',
-    repo: 'https://github.com/EWilliamHertz/GlimmerFall',
     stack: 'TypeScript',
     article: '/wiki/games/glimmerfall-tcg/',
     blurb:
@@ -60,7 +56,6 @@ export const GAMES: GameEntry[] = [
     platform: 'Web reader',
     status: 'Season 1 · Chapters 1-10',
     site: 'https://www.manga.glimmerfall.online',
-    repo: 'https://github.com/EWilliamHertz/GlimmerFallManga',
     stack: 'TypeScript',
     article: '/manga/',
     blurb:
@@ -75,7 +70,6 @@ export const GAMES: GameEntry[] = [
     platform: 'Browser · mobile web',
     status: 'Live companion',
     site: 'https://www.idle.glimmerfall.online',
-    repo: 'https://github.com/EWilliamHertz/glimmerfall-idle',
     stack: 'TypeScript',
     article: '/wiki/games/glimmerfall-idle/',
     blurb:
@@ -89,10 +83,8 @@ export const GAMES: GameEntry[] = [
     genre: 'Twin-stick roguelike',
     platform: 'Browser',
     status: 'Live in the network',
-    site: 'https://crypts.glimmerfall.online',
-    repo: 'https://github.com/EWilliamHertz/Crypts',
-    repoNote: 'Repository not publicly listed',
-    stack: 'Not published',
+    site: 'https://www.crypts.glimmerfall.online',
+    stack: 'Browser',
     article: '/wiki/games/glimmerfall-crypts/',
     blurb:
       'Run-based twin-stick delves into the crypts beneath the plates, where Entities guard the memories the Heart left behind.',
@@ -106,7 +98,6 @@ export const GAMES: GameEntry[] = [
     platform: 'Browser',
     status: 'CTB · Chapters 1-10',
     site: 'https://www.jrpg.glimmerfall.online',
-    repo: 'https://github.com/EWilliamHertz/GlimmerFallRPG',
     stack: 'TypeScript · Next.js',
     article: '/wiki/games/glimmerfall-chronicles/',
     blurb:

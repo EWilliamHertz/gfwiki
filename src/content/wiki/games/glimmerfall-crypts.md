@@ -14,11 +14,7 @@ stats:
   - label: "Setting"
     value: "The crypts beneath the four plates"
   - label: "Site"
-    value: "crypts.glimmerfall.online"
-  - label: "Repository"
-    value: "github.com/EWilliamHertz/Crypts"
-  - label: "Repository status"
-    value: "Not publicly listed"
+    value: "www.crypts.glimmerfall.online"
 tags:
   - roguelike
   - twin-stick
@@ -38,7 +34,7 @@ sortOrder: 23
 
 **GlimmerFall: Crypts** is the network's twin-stick roguelike, playable in the browser at *crypts.glimmerfall.online*. It is the smallest-scale game in the franchise and the only one built around repeatable runs rather than a persistent character: each descent is a self-contained delve, and death ends the run rather than the account.
 
-The game is part of the six-world GlimmerFall Universe Network, alongside [[GlimmerFall Online]], the [[GlimmerFall TCG]], the [[manga|Fractured Nexus manga]], [[GlimmerFall Idle]] and [[GlimmerFall Chronicles]]. The public repository is listed at *github.com/EWilliamHertz/Crypts* but is not currently readable, so the Codex records the game's design from the network listing and the shipped build rather than from source.
+The game is part of the seven-world GlimmerFall Universe Network, alongside [[GlimmerFall Online]], the [[GlimmerFall TCG]], the [[manga|Fractured Nexus manga]], [[GlimmerFall Idle]], [[GlimmerFall Chronicles]], and this Codex at *wiki.glimmerfall.online*.
 
 ## Premise
 
@@ -71,6 +67,6 @@ Its soundtrack draws on the [[Master Realm OST]], with the combat arrangements p
 
 ## Archive status
 
-Confirmed: the title, the browser platform, the twin-stick roguelike genre, the run-based structure and the six-world network placement.
+Confirmed: the title, the browser platform, the twin-stick roguelike genre, the run-based structure and the seven-world network placement.
 
 Unconfirmed: the exact number of crypts, the meta-progression between runs, monetisation and whether runs are seeded or shared. The Codex marks these as unverified rather than filling them in, in line with its policy on the [[GlimmerFall Idle|Idle]] entry.

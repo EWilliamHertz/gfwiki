@@ -92,7 +92,7 @@ const wikiFacts = [
       </h1>
 
       <p class="mt-4 font-mono text-[0.58rem] uppercase tracking-[0.3em] text-gold/90 sm:text-[0.66rem]">
-        One Fractured Nexus · Six Worlds · <span class="text-gold-bright">One Codex</span>
+        One Fractured Nexus · Seven Worlds · <span class="text-gold-bright">The Codex</span>
       </p>
 
       <p class="mt-5 max-w-2xl text-[0.9rem] leading-relaxed text-muted sm:text-[0.98rem]">
@@ -188,13 +188,10 @@ const wikiFacts = [
                     Play <Icon name="external" size={10} />
                   </a>
                   <a
-                    href={game.repo}
-                    target="_blank"
-                    rel="noreferrer"
+                    href={game.article}
                     class="flex items-center gap-1.5 border border-edge px-2 py-1 font-mono text-[0.46rem] uppercase tracking-[0.1em] text-muted transition hover:border-gold/30 hover:text-gold"
-                    title={game.repoNote ?? `${game.title} on GitHub`}
                   >
-                    GitHub <Icon name="external" size={10} />
+                    Dossier <Icon name="arrow" size={10} />
                   </a>
                 </div>
               </div>
@@ -219,7 +216,7 @@ const wikiFacts = [
                 </span>
                 <div class="absolute inset-x-0 bottom-0 p-4">
                   <p class="font-mono text-[0.48rem] uppercase tracking-[0.16em] text-gold-dim">The seventh door</p>
-                  <h3 class="mt-1 font-display text-2xl text-gold-bright">The GlimmerFall Codex</h3>
+                  <h3 class="mt-1 font-display text-2xl text-gold-bright">GlimmerFall Wiki — The Codex</h3>
                 </div>
               </a>
 
@@ -227,7 +224,7 @@ const wikiFacts = [
                 <div>
                   <p class="text-[0.76rem] leading-relaxed text-muted">
                     The archive itself: {articles.length} canon articles, 151 Entity dossiers, the searchable
-                    Oracle and the network's repositories &mdash; all in one record.
+                    Oracle and all seven interconnected realms &mdash; in one record.
                   </p>
                   <dl class="mt-4 grid grid-cols-4 gap-2 border-y border-gold/15 py-3">
                     {wikiFacts.map((fact) => (

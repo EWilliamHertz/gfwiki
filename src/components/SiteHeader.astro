@@ -92,6 +92,301 @@ const isActive = (href: string) =>
         <Icon name="shuffle" size={15} />
         <span class="hidden text-xs tracking-wide sm:inline">Random</span>
       </button>
+
+      <button
+        type="button"
+        data-nexus-open
+        class="flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#F2A900]/45 bg-[#F2A900]/15 px-2.5 text-xs font-bold text-[#FCE39D] shadow-[0_0_16px_rgba(242,169,0,0.16)] transition hover:border-[#F2A900] hover:bg-[#F2A900]/25 sm:px-3"
+        aria-label="Open GlimmerFall Universe Network"
+        title="GlimmerFall Universe Network (7 Worlds)"
+      >
+        <Icon name="compass" size={14} class="text-[#F2A900]" />
+        <span>Nexus</span>
+        <span class="hidden rounded-full bg-black/50 px-1.5 py-0.5 text-[10px] text-[#F2A900] xl:inline">7 Worlds</span>
+      </button>
     </div>
   </div>
 </header>
+
+<div
+  id="wiki-nexus-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label="GlimmerFall Universe Network"
+  class="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+>
+  <div
+    data-nexus-panel
+    class="relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#F2A900]/35 bg-[#0B0E17]/95 p-5 text-slate-100 shadow-[0_0_60px_rgba(0,0,0,0.85)] sm:p-7"
+  >
+    <div class="mb-5 flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div class="flex items-center gap-3">
+        <img src={BRAND.logo} alt="GlimmerFall" class="h-10 w-10 object-contain drop-shadow-[0_0_12px_rgba(242,169,0,0.4)]" />
+        <div>
+          <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F2A900]">
+            One Fractured Nexus · Seven Worlds
+          </div>
+          <h2 class="font-display text-xl font-bold text-white sm:text-2xl">
+            GlimmerFall Universe Network
+          </h2>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a
+          href="/"
+          class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-slate-300 transition hover:border-[#F2A900]/45 hover:text-[#FCE39D]"
+        >
+          Portal
+        </a>
+        <button
+          type="button"
+          data-nexus-close
+          aria-label="Close Nexus Switcher"
+          class="cursor-pointer rounded-lg border border-white/10 bg-white/5 p-2 text-slate-300 hover:border-white/25 hover:text-white"
+        >
+          <Icon name="close" size={16} />
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 sm:flex-row sm:items-center sm:p-4">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-[#F2A900]">Universal Play Mode</div>
+        <p class="mt-0.5 text-xs text-slate-400">Carried automatically across GlimmerFall worlds when switching realms.</p>
+      </div>
+      <div class="grid shrink-0 grid-cols-2 gap-2">
+        <button
+          type="button"
+          data-nxm-control="equipment"
+          class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#F2A900] bg-[#F2A900]/15 px-3.5 py-2 text-xs font-semibold text-[#FCE39D] transition"
+        >
+          <span>Equipment (M&amp;K)</span>
+        </button>
+        <button
+          type="button"
+          data-nxm-control="touch"
+          class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3.5 py-2 text-xs font-semibold text-slate-300 transition"
+        >
+          <span>Touchscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="wiki-nexus-grid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var modal = document.getElementById('wiki-nexus-modal');
+    var grid = document.getElementById('wiki-nexus-grid');
+    if (!modal || !grid) return;
+
+    var BLOB = 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall';
+    var MANGA = 'https://uviycqegnbsx1wu2.public.blob.vercel-storage.com/manga/ch-01';
+    var COOKIE_NAME = 'gf_controls';
+
+    var SITES = [
+      {
+        id: 'tcg',
+        label: 'GlimmerFall TCG',
+        tag: 'TCG & STORE',
+        badge: '✦ HOLO FOIL',
+        accent: '#F2A900',
+        thumb: BLOB + '/awk-cards/AWK_011_trim.webp',
+        url: 'https://www.glimmerfalltcg.com',
+        description: 'Tactical digital Battle Arena, 322-card First Edition Oracle, Deck Builder, and physical Collector Store.',
+      },
+      {
+        id: 'mmorpg',
+        label: 'GlimmerFall Online',
+        tag: '2D MMORPG',
+        badge: '24 ZONES · PVP',
+        accent: '#38BDF8',
+        thumb: BLOB + '/awk-art/AWK_001_art.webp',
+        url: 'https://www.glimmerfall.online',
+        description: 'Explore 24 World Atlas zones, conquer Mythic Keystone Crypts, and battle in 3v3 Outpost Sieges.',
+      },
+      {
+        id: 'manga',
+        label: 'GlimmerFall Manga',
+        tag: 'SEASON 1 MANGA',
+        badge: 'CH.01–10',
+        accent: '#C084FC',
+        thumb: MANGA + '/001.jpg',
+        url: 'https://www.manga.glimmerfall.online',
+        description: 'Read the canonical 10-chapter Season 1 story arc with synchronized official soundtrack.',
+      },
+      {
+        id: 'idle',
+        label: 'GlimmerFall Idle',
+        tag: 'IDLE RPG',
+        badge: 'LV.99 SQUADS',
+        accent: '#22E07B',
+        thumb: BLOB + '/awk-art/AWK_055_art.webp',
+        url: 'https://www.idle.glimmerfall.online',
+        description: 'Command 4-faction squads, level 7 canonical skills to 99, and harvest Glimmer across the Fractured Nexus.',
+      },
+      {
+        id: 'crypts',
+        label: 'GlimmerFall: Crypts',
+        tag: 'ROGUELIKE',
+        badge: 'TWIN-STICK',
+        accent: '#F59E0B',
+        thumb: BLOB + '/awk-art/AWK_030_art.webp',
+        url: 'https://www.crypts.glimmerfall.online',
+        description: 'A twin-stick roguelike dungeon crawler featuring procedural exploration, diverse champions, and fast-paced combat.',
+      },
+      {
+        id: 'jrpg',
+        label: 'GlimmerFall Chronicles',
+        tag: 'FF-STYLE JRPG',
+        badge: 'CTB · 10 CH.',
+        accent: '#06B6D4',
+        thumb: BLOB + '/awk-art/AWK_084_art.webp',
+        url: 'https://www.jrpg.glimmerfall.online',
+        description: 'Classic turn-based CTB combat, 10 canonical chapters, faction combo chains, and 322 collectible card sockets.',
+      },
+      {
+        id: 'wiki',
+        label: 'GlimmerFall Wiki',
+        tag: 'WIKI & CODEX',
+        badge: 'CODEX · LORE',
+        accent: '#F4E3B8',
+        thumb: 'https://wiki.glimmerfall.online/images/codex-plate.jpg',
+        url: 'https://wiki.glimmerfall.online',
+        description: 'Official universe encyclopedia & Codex: Covenants, 151 Entity dossiers, 322-card Oracle, Manga archive, and Master Realm OST.',
+      },
+    ];
+
+    function detectMode() {
+      var coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        'ontouchstart' in window || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+      return coarse ? 'touch' : 'equipment';
+    }
+    function writeMode(mode) {
+      var clean = mode === 'touch' ? 'touch' : 'equipment';
+      try {
+        localStorage.setItem('glimmerfall_control_mode', clean);
+        localStorage.setItem('glimmerfall_touch_controls', clean === 'touch' ? '1' : '0');
+      } catch (_) {}
+      try {
+        var host = window.location.hostname || '';
+        var domainAttr = host.endsWith('glimmerfall.online') ? '; domain=.glimmerfall.online' : '';
+        var secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = COOKIE_NAME + '=' + clean + domainAttr + '; path=/; max-age=31536000; SameSite=Lax' + secureAttr;
+      } catch (_) {}
+      return clean;
+    }
+    function readMode() {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var q = p.get('controls');
+        if (q === 'touch' || q === 'equipment') return writeMode(q);
+      } catch (_) {}
+      try {
+        var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE_NAME + '=([^;]*)'));
+        var v = m ? decodeURIComponent(m[1]) : null;
+        if (v === 'touch' || v === 'equipment') return v;
+      } catch (_) {}
+      try {
+        var s = localStorage.getItem('glimmerfall_control_mode');
+        if (s === 'touch' || s === 'equipment') return s;
+      } catch (_) {}
+      return detectMode();
+    }
+    function buildHref(base, mode) {
+      try {
+        var u = new URL(base);
+        u.searchParams.set('controls', mode);
+        return u.toString();
+      } catch (_) {
+        return base;
+      }
+    }
+
+    var controlMode = readMode();
+
+    function render() {
+      document.querySelectorAll('[data-nxm-control]').forEach(function (btn) {
+        var m = btn.getAttribute('data-nxm-control');
+        if (m === 'equipment') {
+          btn.className = controlMode === 'equipment'
+            ? 'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#F2A900] bg-[#F2A900]/15 px-3.5 py-2 text-xs font-semibold text-[#FCE39D] transition'
+            : 'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3.5 py-2 text-xs font-semibold text-slate-300 transition';
+        } else {
+          btn.className = controlMode === 'touch'
+            ? 'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#06B6D4] bg-[#06B6D4]/15 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition'
+            : 'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3.5 py-2 text-xs font-semibold text-slate-300 transition';
+        }
+      });
+
+      grid.innerHTML = SITES.map(function (site) {
+        var isCurrent = site.id === 'wiki';
+        var href = isCurrent ? '/codex/' : buildHref(site.url, controlMode);
+        var centerCls = site.id === 'wiki' ? ' sm:col-span-2 sm:w-[calc(50%-0.4375rem)] sm:mx-auto lg:col-span-1 lg:w-full lg:mx-0 lg:col-start-2' : '';
+        var activeCls = isCurrent
+          ? 'border-[#F2A900]/70 bg-[#F2A900]/[0.08] shadow-[0_0_25px_rgba(242,169,0,0.12)]'
+          : 'border-white/10 bg-white/[0.025] hover:border-[#F2A900]/50 hover:bg-white/[0.05]';
+        return (
+          '<a href="' + href + '" data-nxm-site="' + site.id + '" class="group flex flex-col justify-between overflow-hidden rounded-xl border transition ' + activeCls + centerCls + '">' +
+            '<div class="relative h-24 w-full overflow-hidden border-b border-white/10 bg-[#070910]">' +
+              '<img src="' + site.thumb + '" alt="' + site.label + '" class="h-full w-full object-cover object-center transition duration-300 group-hover:scale-105" />' +
+              '<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a12]/80 via-transparent to-transparent"></div>' +
+              '<span class="absolute bottom-1.5 right-1.5 rounded-full border border-white/20 bg-[#07080D]/85 px-2 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wider text-slate-100">' + site.badge + '</span>' +
+            '</div>' +
+            '<div class="flex flex-1 flex-col justify-between p-3.5">' +
+              '<div>' +
+                '<div class="mb-1.5 flex items-center justify-between gap-2">' +
+                  '<span class="rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest" style="color:' + site.accent + ';border-color:' + site.accent + '55;background-color:' + site.accent + '18;">' + site.tag + '</span>' +
+                  '<span class="text-[10px] font-bold uppercase tracking-wider ' + (isCurrent ? 'text-[#F2A900]' : 'text-slate-400') + '">' + (isCurrent ? 'Active Realm' : '↗') + '</span>' +
+                '</div>' +
+                '<h3 class="font-display text-base font-bold text-white">' + site.label + '</h3>' +
+                '<p class="mt-1 text-xs leading-relaxed text-slate-400">' + site.description + '</p>' +
+              '</div>' +
+              '<div class="mt-3 flex items-center justify-between border-t border-white/5 pt-2.5 text-[11px] text-slate-300">' +
+                '<span class="truncate text-slate-400">' + (controlMode === 'equipment' ? 'Mode: Mouse & Keyboard' : 'Mode: Touch Controls') + '</span>' +
+                '<span class="ml-2 shrink-0 font-semibold text-[#F2A900]">' + (isCurrent ? 'Stay Here' : 'Enter →') + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</a>'
+        );
+      }).join('');
+
+      var wikiCard = grid.querySelector('[data-nxm-site="wiki"]');
+      if (wikiCard) {
+        wikiCard.addEventListener('click', function (e) {
+          e.preventDefault();
+          closeModal();
+        });
+      }
+    }
+
+    function openModal() {
+      controlMode = readMode();
+      render();
+      modal.hidden = false;
+    }
+    function closeModal() {
+      modal.hidden = true;
+    }
+
+    document.querySelectorAll('[data-nexus-open]').forEach(function (btn) {
+      btn.addEventListener('click', openModal);
+    });
+    modal.querySelector('[data-nexus-close]')?.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+    document.querySelectorAll('[data-nxm-control]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        controlMode = writeMode(btn.getAttribute('data-nxm-control'));
+        render();
+      });
+    });
+  })();
+</script>
