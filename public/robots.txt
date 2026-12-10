@@ -1,0 +1,5 @@
+# GlimmerFall Wiki — https://wiki.glimmerfall.online
+User-agent: *
+Allow: /
+
+Sitemap: https://wiki.glimmerfall.online/sitemap.xml
